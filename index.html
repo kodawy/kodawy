@@ -1127,7 +1127,7 @@ async function kodiSend(kickoff){
       <button class="kodi-close" onclick="kodiClose()">×</button>
     </div>
     <div class="kodi-msgs" id="kodi-msgs"></div>
-    <div class="kodi-input"><input id="kodi-in" placeholder="Type your question..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">Send</button></div>`;
+    <div class="kodi-input"><input id="kodi-in" dir="auto" placeholder="Type your question..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">Send</button></div>`;
   document.body.appendChild(p);
   if(kodiStore().length===0) kodiPush("a", `أهلًا! أنا ${KODI.name}، مساعدك في كوداوي. اسألني أي حاجة عن الكورسات أو البرمجة.`);
 })();
