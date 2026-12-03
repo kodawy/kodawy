@@ -608,11 +608,47 @@ function vLogin(){
     <div class="demo-hint">حساب للتجربة:<br>مستخدم: <b>demo@kodawy.com</b> / <b>demo123</b></div>
   </div></div>`;
 }
-function doLogin(){
+async function pbHash(pass, saltHex, iter){
+  const salt = Uint8Array.from(saltHex.match(/../g).map(h=>parseInt(h,16)));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2", salt, iterations:iter, hash:"SHA-256"}, key, 256);
+  return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function doLogin(){
   const email = $("#li-email").value.trim().toLowerCase(), pass = $("#li-pass").value;
-  const u = DB.get("users",[]).find(x=>x.email===email && x.pass===btoa(pass));
-  if(!u){ toast("بيانات غلط — جرب تاني"); return; }
-  DB.set("session",{email:u.email}); toast("أهلاً يا "+u.name+" 👋"); go("#/dashboard");
+  const u = DB.get("users",[]).find(x=>x.email===email);
+  let ok = false;
+  if(u){
+    if(u.hash && u.salt){ try{ ok = (await pbHash(pass, u.salt, u.iter||200000)) === u.hash; }catch(e){ ok = false; } }
+    else ok = u.pass === btoa(pass);
+  }
+  if(!ok){ toast("بيانات غلط — جرب تاني"); return; }
+  DB.set("session",{email:u.email}); toast("أهلاً يا "+u.name); go("#/dashboard");
+}
+function vOwnerSetup(){
+  if(DB.get("admin_set", false)) return `<div class="container"><div class="auth-box"><h2>الإعداد اتقفل</h2><p class="sub">حساب المدير اتعمل على الجهاز ده بالفعل.</p><a class="btn btn-primary" href="#/">الرئيسية</a></div></div>`;
+  return `<div class="container"><div class="auth-box">
+    <h2>إعداد حساب المدير</h2><p class="sub">الحساب ده بيتعمل مرة واحدة على الجهاز ده بس. اختار إيميل وكلمة سر خاصين بالموقع (مش كلمة سر الجيميل).</p>
+    <label>البريد الإلكتروني</label><input id="os-email" type="email" dir="ltr" autocomplete="off">
+    <label>كلمة السر (١٠ حروف على الأقل)</label><input id="os-pass" type="password" dir="ltr" autocomplete="new-password">
+    <label>أكد كلمة السر</label><input id="os-pass2" type="password" dir="ltr" autocomplete="new-password">
+    <button class="btn btn-primary" style="width:100%;margin-top:1.2rem" onclick="doOwnerSetup()">إنشاء حساب المدير</button>
+  </div></div>`;
+}
+async function doOwnerSetup(){
+  if(DB.get("admin_set", false)) return;
+  const email = $("#os-email").value.trim().toLowerCase(), p1 = $("#os-pass").value, p2 = $("#os-pass2").value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){ toast("اكتب إيميل صح"); return; }
+  if(p1.length < 10){ toast("كلمة السر لازم ١٠ حروف على الأقل"); return; }
+  if(p1 !== p2){ toast("كلمتين السر مش زي بعض"); return; }
+  const users = DB.get("users",[]);
+  if(users.some(x=>x.email===email)){ toast("الإيميل ده مستخدم، اختار غيره"); return; }
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  const iter = 200000;
+  const hash = await pbHash(p1, salt, iter);
+  users.push({name:"المدير", email, role:"admin", salt, iter, hash, joined:new Date().toISOString().slice(0,10)});
+  DB.set("users", users); DB.set("admin_set", true); DB.set("session",{email});
+  toast("تم إنشاء حساب المدير"); go("#/admin");
 }
 function vSignup(){
   return `<div class="container"><div class="auth-box">
@@ -786,6 +822,7 @@ function render(){
   else if(parts[0]==="editor"){ html = vEditor(parts[1]); after = afterEditor; }
   else if(parts[0]==="dashboard") html = u ? vDashboard() : vLogin();
   else if(parts[0]==="admin") html = u ? vAdmin() : vLogin();
+  else if(parts[0]==="owner-setup") html = vOwnerSetup();
   else if(parts[0]==="certificate") html = u ? vCertificate(parts[1]) : vLogin();
   else if(parts[0]==="login") html = u ? vDashboard() : vLogin();
   else if(parts[0]==="signup") html = u ? vDashboard() : vSignup();
