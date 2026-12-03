@@ -189,7 +189,7 @@ const SEED_COURSES = [
     ]},
   { id:"js", title:"JavaScript من الصفر", desc:"اتعلم لغة الويب الأشهر: المتغيرات، الشروط، الدوال، والتعامل مع الصفحة.", level:"مبتدئ", color:"#fbbf24", badge:"JS",
     lessons:[
-      {id:"j1", title:"الشروط: if و else", type:"video", dur:"١٢ دقيقة", yt:"cFjj7wW6wro", desc:"Learn JavaScript In Arabic — Elzero Web School"},
+      {id:"j1", title:"الشروط: if و else", type:"video", dur:"١٤ دقيقة", vid:"video/1-kodawy-full-j1-if-else.mp4"},
       {id:"j2", title:"شرح مكتوب: المتغيرات والدوال", type:"article", dur:"١٠ دقائق", body:"js-vars"},
       {id:"j3", title:"تمرين عملي: زرار يتفاعل معاك", type:"practice", dur:"١٥ دقيقة", starter:"js-button"}
     ]},
@@ -334,10 +334,23 @@ function migrate4(){
     DB.set("seeded_v5", true);
   }
 }
+const VIDEO_MAP = {
+  "js:j1": {vid:"video/1-kodawy-full-j1-if-else.mp4", dur:"١٤ دقيقة"}
+};
+function applyVideos(){
+  const courses = DB.get("courses", []);
+  let changed = false;
+  courses.forEach(c=>c.lessons.forEach(l=>{
+    const m = VIDEO_MAP[c.id+":"+l.id];
+    if(m && l.vid!==m.vid){ l.vid=m.vid; l.dur=m.dur; delete l.yt; delete l.desc; changed=true; }
+  }));
+  if(changed) DB.set("courses", courses);
+}
 seed();
 migrate();
 migrate3();
 migrate4();
+applyVideos();
 </script>
 <script>
 "use strict";
