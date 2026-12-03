@@ -778,7 +778,7 @@ function vDashboard(){
 /* ================= Certificates (v2: official light design, bilingual, seal) ================= */
 const CERT_EN_TITLES = {"html-css":"HTML & CSS Basics","js":"JavaScript from Scratch","python":"Python for Beginners","fundamentals":"Programming Fundamentals","sql":"Databases & SQL","java":"Java: From Zero to Pro"};
 const certIsAr = name => /[\u0600-\u06FF]/.test(name||"");
-function certSerial(email,cid){ return "KDW-"+btoa(unescape(encodeURIComponent(email+cid))).replace(/[^A-Z0-9]/gi,"").slice(0,8).toUpperCase(); }
+function certSerial(email,cid){ let h=5381; const s=email+"|"+cid; for(let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; } return "KDW-"+h.toString(36).toUpperCase().padStart(7,"0"); }
 function drawSeal(x,cx,cy,r){
   x.save(); x.translate(cx,cy); x.rotate(-7*Math.PI/180);
   const g=x.createLinearGradient(-r,-r,r,r); g.addColorStop(0,"#7c5cff"); g.addColorStop(1,"#22d3ee");
