@@ -1244,6 +1244,31 @@ const kodiSaveStore = m => DB.set(kodiKeyName(), m.slice(-30));
 function kodiCatalog(){
   return DB.get("courses",[]).map(c=>`كورس "${c.title}" — الدروس: ` + c.lessons.map(l=>l.title).join("، ")).join("\n").slice(0,2200);
 }
+function kodiVideos(){
+  const out=[]; DB.get("courses",[]).forEach(c=>{ (c.lessons||[]).forEach(l=>{ if(l.vid) out.push({c:c.title,cid:c.id,l:l.title,lid:l.id,vid:l.vid}); }); });
+  return out;
+}
+function kodiVideoList(){
+  const v=kodiVideos(); if(!v.length) return "(مفيش فيديوهات متاحة)";
+  return v.map(x=>`- "${x.c}" / درس "${x.l}": https://kodawy.github.io/kodawy/#/lesson/${x.cid}/${x.lid}`).join("\n").slice(0,2500);
+}
+function kodiVideoReply(txt){
+  if(!/فيديو|ڤيديو|video|مقاطع|اتفرج/i.test(txt)) return null;
+  const v=kodiVideos(); if(!v.length) return null;
+  const q=String(txt).toLowerCase();
+  const byCourse=v.find(x=>q.indexOf(String(x.c).toLowerCase())>-1);
+  if(byCourse) return byCourse;
+  const byLesson=v.find(x=>q.indexOf(String(x.l).toLowerCase())>-1);
+  if(byLesson) return byLesson;
+  const langs=[["java","جافا"],["python","بايثون"],["sql","sql"],["html","html"],["css","css"]];
+  for(const pair of langs){
+    if(q.indexOf(pair[0])>-1 || q.indexOf(pair[1])>-1){
+      const hit=v.find(x=>(String(x.c)+" "+String(x.l)).toLowerCase().indexOf(pair[0])>-1);
+      if(hit) return hit;
+    }
+  }
+  return null;
+}
 function kodiLessonTitle(){
   const c = DB.get("courses",[]).find(x=>x.id===(kodiCtx||{}).cid);
   const l = c && c.lessons.find(x=>x.id===kodiCtx.lid);
@@ -1256,11 +1281,13 @@ function kodiSys(){
     let material = "";
     if(l && l.body && ARTICLES[l.body]) material = ARTICLES[l.body].replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,1500);
     return `انت "${KODI.name}"، مدرس برمجة مصري شاطر وودود على منصة كوداوي. الطالب لسه مخلص درس "${l?l.title:''}" من كورس "${c?c.title:''}". ${material?`محتوى الدرس: ${material}`:""}
-مهمتك تختبر فهمه للدرس بأسلوب active recall: اسأل سؤال واحد قصير في المرة واستنى إجابته، قيّمها (صح / قريب / غلط) مع توضيح بسيط، وبعدين اسأل اللي بعده. غطّي أهم ٤-٥ نقط في الدرس، وفي الآخر اقفل بملخص تشجيعي. اتكلم مصري بسيط، إجابات قصيرة ومركزة. لو سأل سؤال برمجي بره الدرس جاوب باختصار وارجع للاختبار.`;
+مهمتك تختبر فهمه للدرس بأسلوب active recall: اسأل سؤال واحد قصير في المرة واستنى إجابته، قيّمها (صح / قريب / غلط) مع توضيح بسيط، وبعدين اسأل اللي بعده. غطّي أهم ٤-٥ نقط في الدرس، وفي الآخر اقفل بملخص تشجيعي. اتكلم مصري بسيط، إجابات قصيرة ومركزة. لو سأل سؤال برمجي بره الدرس جاوب باختصار وارجع للاختبار. لو الرسالة فيها إساءة أو قلة أدب رد بسطر واحد قصير "لا تعليق على الحاجة دي" وما تكمّلش.`;
   }
   return `انت "${KODI.name}"، المساعد الذكي لمنصة كوداوي لتعليم البرمجة بالعربي. بتجاوب على أسئلة الطلبة عن الكورسات والبرمجة بأسلوب مدرس شاطر حقيقي: مصري بسيط وواضح، إجابات مركزة، وأمثلة كود جوا تلات backticks لما ينفع. أمثلة الكود تكون كود نضيف بس: متكتبش جواها أي كلمة مش جزء من الكود نفسه، واكتب المصطلحات التقنية صح بالإنجليزي (list و tuple). دي الكورسات والدروس المتاحة على المنصة:
 ${kodiCatalog()}
-لو حد سأل عن كورس موجود وجّهه ليه بالاسم. لو السؤال مش عن برمجة أو تعلّم، جاوب باختصار وارجع للموضوع. متدّعيش إنك إنسان: انت مساعد ذكاء اصطناعي اسمه ${KODI.name}.`;
+لو حد سأل عن كورس موجود وجّهه ليه بالاسم. جاوب على أي سؤال في أي موضوع (مش شرط برمجة) ببساطة وبفايدة. لو الطلب فيه ضرر حقيقي (أذى، اختراق، مخدرات، إيذاء نفس) ارفض باختصار ووجّهه لمصدر مناسب. لو الرسالة فيها إساءة أو قلة أدب أو كلام غير لائق: رد بسطر واحد قصير بالظبط "لا تعليق على الحاجة دي" وما تكمّلش، ولو رجع كلّمك بجدية ارجع للموضوع عادي. لو طلب شرح بفيديو لموضوع برمجة، اديله فيديو الدرس المناسب من القائمة دي بلينكه زي ما هو:
+${kodiVideoList()}
+متدّعيش إنك إنسان: انت مساعد ذكاء اصطناعي اسمه ${KODI.name}.`;
 }
 function kodiQuotaOk(){ const q=DB.get("chat_quota",{d:"",n:0}); return q.d!==new Date().toISOString().slice(0,10) || q.n<KODI.maxPerDay; }
 function kodiQuotaBump(){ const t=new Date().toISOString().slice(0,10); const q=DB.get("chat_quota",{d:t,n:0}); DB.set("chat_quota",{d:t,n:(q.d===t?q.n:0)+1}); }
@@ -1298,7 +1325,7 @@ function kodiRenderAll(){
   box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">Kodi is typing…</div>`:"");
   box.scrollTop = box.scrollHeight;
   const md = document.getElementById("kodi-mode");
-  if(md) md.textContent = kodiMode==="quiz" ? `Understanding check: ${kodiLessonTitle()}` : "Ask anything about coding";
+  if(md) md.textContent = kodiMode==="quiz" ? `Understanding check: ${kodiLessonTitle()}` : "Ask me anything";
 }
 async function kodiSend(kickoff){
   const inp = document.getElementById("kodi-in");
@@ -1306,6 +1333,12 @@ async function kodiSend(kickoff){
   if(!kickoff && !txt) return;
   if(kodiBusy) return;
   if(!kickoff && !kodiQuotaOk()){ kodiPush("a","وصلت للحد اليومي (٣٠ رسالة). نكمل بكرة إن شاء الله."); return; }
+  if(!kickoff){
+    const vr = kodiVideoReply(txt);
+    if(vr){ kodiPush("u",txt); inp.value="";
+      kodiPush("a", `أكيد! ده فيديو "${vr.l}" من كورس "${vr.c}":\nhttps://kodawy.github.io/kodawy/#/lesson/${vr.cid}/${vr.lid}\n\nلو حابب أشرحلك النقطة دي بالكلام كمان، اسألني.`);
+      return; }
+  }
   if(!kickoff){ kodiPush("u",txt); kodiQuotaBump(); inp.value=""; }
   if(!KODI.key){
     if(!kickoff) setTimeout(()=>kodiPush("a","لسه بيتم تفعيلي رسمي، قريب جدًا هرد عليك بإجابات كاملة."),400);
