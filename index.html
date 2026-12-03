@@ -203,6 +203,34 @@ body.offline #offline-bar{display:block}
 .kodi-input button{background:var(--violet);color:#fff;border:none;border-radius:12px;padding:.6rem 1.1rem;font-weight:800;cursor:pointer}
 .kodi-badge{font-size:.7rem;background:rgba(34,211,238,.15);color:var(--cyan);border-radius:99px;padding:.15rem .6rem;font-weight:700}
 .kodi-typing{color:var(--muted);font-size:.85rem;font-style:italic}
+
+/* ===== Signup v2 ===== */
+.su-box{max-width:460px}
+.su-head{text-align:center;margin-bottom:1.2rem}
+.su-head h2{font-size:1.7rem;font-weight:900;margin:.4rem 0 .3rem}
+.su-steps{display:flex;gap:.5rem;justify-content:center;margin:.9rem 0 .2rem;flex-wrap:wrap}
+.su-steps span{font-size:.78rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:.2rem .7rem;background:rgba(124,92,255,.06)}
+.su-steps b{color:var(--cyan)}
+.su-f{margin-top:.2rem}
+.su-in{position:relative}
+.su-in input{padding-left:2.8rem}
+.su-in .ic{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);font-size:1.05rem;opacity:.8;pointer-events:none}
+.su-in .eye{position:absolute;left:.5rem;top:50%;transform:translateY(-50%);background:none;color:var(--muted);font-size:1.1rem;padding:.4rem .6rem;border-radius:8px}
+.su-in .eye:hover{color:var(--text)}
+.su-in input.ok{border-color:var(--green)}
+.su-in input.bad{border-color:#f87171}
+.su-hint{font-size:.78rem;margin-top:.3rem;min-height:1.1rem;color:var(--muted)}
+.su-hint.bad{color:#f87171}.su-hint.ok{color:var(--green)}
+.su-rules{list-style:none;margin:.7rem 0 0;padding:.8rem 1rem;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;display:grid;gap:.35rem}
+.su-rules li{font-size:.84rem;color:var(--muted);display:flex;gap:.5rem;align-items:center}
+.su-rules li i{font-style:normal;width:1.2rem;height:1.2rem;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;flex:none}
+.su-rules li.ok{color:var(--text)}
+.su-rules li.ok i{background:var(--green);border-color:var(--green);color:#06210f}
+.su-rules .rt{font-size:.8rem;font-weight:700;color:var(--text);margin-bottom:.1rem}
+.su-bar{height:6px;border-radius:99px;background:var(--line);margin-top:.6rem;overflow:hidden}
+.su-bar div{height:100%;width:0;border-radius:99px;background:#f87171;transition:.2s}
+#su-btn[disabled]{opacity:.45;cursor:not-allowed}
+.su-priv{display:flex;gap:.6rem;align-items:flex-start;text-align:right;margin-top:1rem;padding:.8rem 1rem;border-radius:12px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.25);font-size:.8rem;line-height:1.8;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -749,27 +777,69 @@ async function doOwnerSetup(){
   toast("تم إنشاء حساب المدير"); go("#/admin");
 }
 function vSignup(){
-  return `<div class="container"><div class="auth-box">
-    <div class="brand" style="justify-content:center;margin-bottom:1rem">${BRAND}</div>
-    <h2>اعمل حسابك المجاني</h2><p class="sub">دقيقة واحدة وتبدأ تتعلم</p>
-    <label>الاسم</label><input id="su-name" placeholder="اسمك الكامل">
-    <label>البريد الإلكتروني</label><input id="su-email" type="email" placeholder="you@email.com" dir="ltr">
-    <label>كلمة السر</label><input id="su-pass" type="password" placeholder="٦ حروف على الأقل" dir="ltr">
-    <p class="priv" style="text-align:right">🔒 بياناتك (الاسم والبريد) بتتسجل عند صاحب المنصة عشان الشهادات والمتابعة، ومش بتتشارك مع أي حد.</p>
-    <button class="btn btn-primary" style="width:100%;margin-top:.8rem" onclick="doSignup()">إنشاء الحساب</button>
+  return `<div class="container"><div class="auth-box su-box">
+    <div class="su-head">
+      <div class="brand" style="justify-content:center">${BRAND}</div>
+      <h2>سجّل معنا الأول 👋</h2>
+      <p class="sub" style="margin-bottom:0">اعمل حسابك المجاني في دقيقة، وبعدها كل الدورات والشهادات تبقى بتاعتك.</p>
+      <div class="su-steps"><span><b>١</b> بياناتك</span><span><b>٢</b> كلمة السر</span><span><b>٣</b> ابدأ التعلم</span></div>
+    </div>
+    <div class="su-f"><label for="su-name">الاسم الكامل</label>
+      <div class="su-in"><input id="su-name" placeholder="مثال: كريم أحمد" autocomplete="name" oninput="suCheck()"><span class="ic">👤</span></div>
+      <div class="su-hint" id="h-name"></div></div>
+    <div class="su-f"><label for="su-email">البريد الإلكتروني (Gmail)</label>
+      <div class="su-in"><input id="su-email" type="email" placeholder="you@gmail.com" dir="ltr" autocomplete="email" oninput="suCheck()"><span class="ic">✉️</span></div>
+      <div class="su-hint" id="h-email"></div></div>
+    <div class="su-f"><label for="su-pass">كلمة السر</label>
+      <div class="su-in"><input id="su-pass" type="password" placeholder="اختار كلمة سر قوية" dir="ltr" autocomplete="new-password" oninput="suCheck()"><button type="button" class="eye" onclick="suEye('su-pass',this)" aria-label="إظهار كلمة السر">👁</button></div>
+      <div class="su-bar"><div id="su-bar"></div></div>
+      <ul class="su-rules">
+        <li class="rt">شروط كلمة السر:</li>
+        <li id="r-len"><i>✓</i> ٨ حروف أو أرقام على الأقل</li>
+        <li id="r-let"><i>✓</i> فيها حرف إنجليزي واحد على الأقل (a-z)</li>
+        <li id="r-num"><i>✓</i> فيها رقم واحد على الأقل (0-9)</li>
+      </ul></div>
+    <div class="su-f"><label for="su-pass2">تأكيد كلمة السر</label>
+      <div class="su-in"><input id="su-pass2" type="password" placeholder="اكتبها تاني" dir="ltr" autocomplete="new-password" oninput="suCheck()" onkeydown="if(event.key==='Enter')doSignup()"><button type="button" class="eye" onclick="suEye('su-pass2',this)" aria-label="إظهار كلمة السر">👁</button></div>
+      <div class="su-hint" id="h-pass2"></div></div>
+    <div class="su-priv"><span>🔒</span><span>بنسجّل <b>الاسم والإيميل بس</b> عند صاحب المنصة عشان الشهادات والمتابعة. <b>كلمة السر</b> بتفضل على جهازك مشفّرة، ومبتتبعتش لأي مكان ولا بتتخزّن عندنا.</span></div>
+    <button class="btn btn-primary" id="su-btn" style="width:100%;margin-top:1rem" onclick="doSignup()" disabled>إنشاء الحساب</button>
     <p style="text-align:center;margin-top:1rem;color:var(--muted)">عندك حساب؟ <a href="#/login" style="color:var(--cyan);font-weight:700">سجل دخولك</a></p>
   </div></div>`;
 }
-function doSignup(){
-  const name=$("#su-name").value.trim(), email=$("#su-email").value.trim().toLowerCase(), pass=$("#su-pass").value;
-  if(name.length<2){ toast("اكتب اسمك"); return; }
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("اكتب بريد إلكتروني صحيح"); return; }
-  if(pass.length<6){ toast("كلمة السر لازم ٦ حروف على الأقل"); return; }
+function suEye(id,btn){ const i=document.getElementById(id); const show=i.type==="password"; i.type=show?"text":"password"; btn.textContent=show?"🙈":"👁"; }
+function suState(){
+  const g=id=>document.getElementById(id);
+  const name=g("su-name").value.trim(), email=g("su-email").value.trim(), p=g("su-pass").value, p2=g("su-pass2").value;
+  const len=p.length>=8, let_=/[A-Za-z]/.test(p), num=/[0-9]/.test(p);
+  return {name,email,p,p2,len,let_,num,nameOk:name.length>=2,emailOk:/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),passOk:len&&let_&&num,matchOk:p2.length>0&&p===p2};
+}
+function suCheck(){
+  const s=suState(), g=id=>document.getElementById(id);
+  const mark=(id,ok)=>g(id).classList.toggle("ok",ok);
+  mark("r-len",s.len); mark("r-let",s.let_); mark("r-num",s.num);
+  const score=[s.len,s.let_,s.num,s.p.length>=12].filter(Boolean).length;
+  const bar=g("su-bar"); bar.style.width=(s.p?score*25:0)+"%"; bar.style.background=score<=1?"#f87171":score<=3?"#fbbf24":"#34d399";
+  const setH=(hid,iid,ok,bad,msg,okmsg,has)=>{ const h=g(hid),i=g(iid); h.className="su-hint"+(has?(ok?" ok":" bad"):""); h.textContent=has?(ok?okmsg:msg):""; i.classList.toggle("ok",has&&ok); i.classList.toggle("bad",has&&!ok); };
+  setH("h-name","su-name",s.nameOk,0,"اكتب اسمك (حرفين على الأقل)","✓",s.name.length>0);
+  setH("h-email","su-email",s.emailOk,0,"اكتب إيميل صحيح، زي you@gmail.com","✓",s.email.length>0);
+  setH("h-pass2","su-pass2",s.matchOk,0,"كلمتين السر مش زي بعض","✓ متطابقتين",s.p2.length>0);
+  g("su-pass").classList.toggle("ok",s.passOk); 
+  g("su-btn").disabled=!(s.nameOk&&s.emailOk&&s.passOk&&s.matchOk);
+}
+async function doSignup(){
+  const s=suState(); const email=s.email.toLowerCase();
+  if(!(s.nameOk&&s.emailOk&&s.passOk&&s.matchOk)){ suCheck(); toast("كمّل البيانات وظبط كلمة السر الأول"); return; }
   const users = DB.get("users",[]);
-  if(users.find(x=>x.email===email)){ toast("الإيميل ده مسجل قبل كده — سجل دخولك"); return; }
-  users.push({name, email, pass:btoa(pass), role:"student", joined:new Date().toISOString().slice(0,10)});
-  DB.set("users",users); DB.set("session",{email}); track("reg",{name:name,email:email});
-  toast("اتفضل يا "+name+" 🎉"); go("#/dashboard");
+  if(users.find(x=>x.email===email)){ toast("الإيميل ده مسجل قبل كده، سجل دخولك"); return; }
+  const btn=document.getElementById("su-btn"); if(btn){ btn.disabled=true; btn.textContent="جاري الإنشاء..."; }
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  const iter = 200000; let hash;
+  try{ hash = await pbHash(s.p, salt, iter); }catch(e){ toast("المتصفح مش بيدعم التشفير، جرب متصفح تاني"); if(btn){btn.disabled=false;btn.textContent="إنشاء الحساب";} return; }
+  users.push({name:s.name, email, role:"student", salt, iter, hash, joined:new Date().toISOString().slice(0,10)});
+  DB.set("users",users); DB.set("session",{email});
+  track("reg",{name:s.name,email:email}); /* name + email only: the password never leaves the device */
+  toast("اتفضل يا "+s.name+" 🎉"); go("#/dashboard");
 }
 </script>
 <script>
