@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كوداوي">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kodawy | كوداوي — اتعلم برمجة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%237c5cff"/><stop offset="1" stop-color="%2322d3ee"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(%23g)"/><text x="32" y="42" font-family="monospace" font-size="26" font-weight="bold" fill="white" text-anchor="middle">&lt;/&gt;</text></svg>'>
+<style>
+:root{
+  --bg:#0b0f1a; --bg2:#10162a; --card:#141b32; --card2:#1a2340;
+  --line:#243055; --text:#e8ecf8; --muted:#93a0c4;
+  --violet:#7c5cff; --cyan:#22d3ee; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  --grad:linear-gradient(120deg,#7c5cff,#22d3ee);
+  --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Vazirmatn',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:1rem;padding:.7rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:-1px}
+.container{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+/* ===== Nav ===== */
+.nav{position:sticky;top:0;z-index:50;background:#0b0f1a;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:1rem;height:64px}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.3rem}
+.brand svg{width:34px;height:34px}
+.brand .en{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;gap:.25rem;margin-inline-start:auto;align-items:center;flex-wrap:wrap}
+.nav-links a,.nav-links button.linkish{padding:.45rem .85rem;border-radius:10px;color:var(--muted);font-weight:600;background:none;font-size:.95rem}
+.nav-links a:hover,.nav-links button.linkish:hover{color:var(--text);background:var(--card2)}
+.nav-links a.active{color:var(--text);background:var(--card2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.65rem 1.4rem;border-radius:12px;font-weight:700;font-size:1rem;transition:.15s}
+.btn-primary{background:var(--grad);color:#0b0f1a}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--violet)}
+.btn-sm{padding:.4rem .9rem;font-size:.88rem;border-radius:10px}
+.btn-danger{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+/* ===== Hero ===== */
+.hero{padding:5rem 0 3.5rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40% -10% auto;height:600px;background:radial-gradient(closest-side,rgba(124,92,255,.25),transparent),radial-gradient(closest-side at 70% 60%,rgba(34,211,238,.18),transparent);pointer-events:none}
+.hero-badge{display:inline-block;padding:.3rem 1rem;border:1px solid var(--line);border-radius:99px;color:var(--cyan);font-size:.85rem;font-weight:700;background:rgba(34,211,238,.06);margin-bottom:1.2rem}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;line-height:1.3}
+.hero h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.15rem;max-width:620px;margin:1.2rem auto 2rem}
+.hero-actions{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:2.5rem;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.hero-stats .stat b{font-size:1.7rem;display:block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-stats .stat span{color:var(--muted);font-size:.9rem}
+/* ===== Sections ===== */
+.section{padding:3.5rem 0}
+.section h2{font-size:1.8rem;font-weight:800;margin-bottom:.4rem}
+.section .sub{color:var(--muted);margin-bottom:2rem}
+.grid{display:grid;gap:1.2rem}
+.grid-3{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.grid-2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;transition:.15s}
+.card.hover:hover{transform:translateY(-4px);border-color:var(--violet)}
+.card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(124,92,255,.12);margin-bottom:1rem;font-size:1.4rem}
+.card h3{font-size:1.15rem;margin-bottom:.4rem}
+.card p{color:var(--muted);font-size:.95rem}
+/* ===== Course cards ===== */
+.course-card{display:flex;flex-direction:column;gap:.8rem}
+.course-top{display:flex;align-items:center;gap:.9rem}
+.course-badge{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;color:#0b0f1a;flex-shrink:0}
+.tag{display:inline-block;padding:.15rem .7rem;border-radius:99px;font-size:.78rem;font-weight:700}
+.tag-beg{background:rgba(52,211,153,.12);color:var(--green)}
+.tag-int{background:rgba(251,191,36,.12);color:var(--amber)}
+.tag-adv{background:rgba(248,113,113,.12);color:var(--red)}
+.progress{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+.course-meta{display:flex;gap:1rem;color:var(--muted);font-size:.85rem}
+/* ===== Lessons ===== */
+.lesson-row{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:.7rem;transition:.15s;cursor:pointer}
+.lesson-row:hover{border-color:var(--violet)}
+.lesson-row .num{width:36px;height:36px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.lesson-row .done-badge{width:36px;height:36px;border-radius:10px;background:rgba(52,211,153,.15);color:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem}
+.lesson-row .lt{flex:1}
+.lesson-row .lt small{color:var(--muted)}
+.lesson-type{font-size:.75rem;padding:.1rem .6rem;border-radius:99px;background:var(--card2);color:var(--muted)}
+/* ===== Video / article ===== */
+.video-wrap{position:relative;padding-top:56.25%;border-radius:var(--radius);overflow:hidden;background:#000;border:1px solid var(--line);margin-bottom:1.5rem}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-wrap video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.article{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.8rem}
+.article h3{margin:1.2rem 0 .5rem}
+.article pre{background:#0a0e1a;border:1px solid var(--line);border-radius:12px;padding:1rem;overflow:auto;direction:ltr;text-align:left;margin:.8rem 0;font-size:.9rem;font-family:ui-monospace,monospace,'Vazirmatn',sans-serif}
+.article code{font-family:ui-monospace,monospace,'Vazirmatn',sans-serif;color:var(--cyan)}
+.article p{margin:.5rem 0;color:#c6cfe8}
+.article ul{margin:.4rem 1.4rem .8rem;color:#c6cfe8}
+/* ===== Editor ===== */
+.editor-bar{display:flex;gap:.5rem;align-items:center;margin-bottom:.8rem;flex-wrap:wrap}
+.ed-tab{padding:.45rem 1.1rem;border-radius:10px;background:var(--card2);color:var(--muted);font-weight:700;border:1px solid var(--line)}
+.ed-tab.on{background:var(--grad);color:#0b0f1a}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:800px){.editor-grid{grid-template-columns:1fr}}
+@media(max-width:720px){
+.nav-in{height:56px;flex-wrap:nowrap;gap:.4rem;padding:.3rem 0}
+.brand{font-size:1rem;gap:.35rem;white-space:nowrap;flex-shrink:0}
+.brand svg{width:24px;height:24px;flex-shrink:0}
+.nav-links{gap:.05rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a,.nav-links button.linkish{padding:.32rem .5rem;font-size:.8rem;white-space:nowrap;flex-shrink:0}
+.pill-user{padding:.2rem .6rem;font-size:.78rem;gap:.35rem;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+#install-btn{padding:.25rem .55rem;font-size:.75rem}
+.btn-sm{padding:.32rem .6rem;font-size:.8rem}
+}
+.editor-grid textarea{min-height:340px;font-family:ui-monospace,monospace,'Vazirmatn',sans-serif;direction:ltr;text-align:left;font-size:.9rem;line-height:1.6;resize:vertical}
+.preview-frame{width:100%;min-height:340px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.console-out{background:#0a0e1a;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;font-family:ui-monospace,monospace,'Vazirmatn',sans-serif;font-size:.85rem;direction:ltr;text-align:left;max-height:160px;overflow:auto;margin-top:.8rem;white-space:pre-wrap;color:#a5f3c4}
+/* ===== Auth ===== */
+.auth-box{max-width:420px;margin:4rem auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2.2rem}
+.auth-box h2{text-align:center;margin-bottom:.3rem}
+.auth-box .sub{text-align:center;margin-bottom:1.6rem}
+.auth-box label{display:block;font-size:.88rem;color:var(--muted);margin:.9rem 0 .3rem;font-weight:600}
+.demo-hint{margin-top:1.2rem;padding:.9rem;background:var(--bg2);border-radius:12px;font-size:.85rem;color:var(--muted)}
+.demo-hint b{color:var(--cyan)}
+/* ===== Dashboard ===== */
+.dash-head{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.avatar{width:56px;height:56px;border-radius:16px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.4rem;color:#0b0f1a}
+/* ===== Admin ===== */
+.admin-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.admin-tab{padding:.55rem 1.3rem;border-radius:12px;background:var(--card2);color:var(--muted);font-weight:700;border:1px solid var(--line)}
+.admin-tab.on{background:var(--grad);color:#0b0f1a}
+table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden}
+.tbl th,.tbl td{padding:.8rem 1rem;text-align:right;border-bottom:1px solid var(--line);font-size:.92rem}
+.tbl th{background:var(--card2);font-weight:700}
+.tbl tr:last-child td{border-bottom:none}
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem;max-width:640px}
+.form-card label{display:block;font-size:.88rem;color:var(--muted);margin:.9rem 0 .3rem;font-weight:600}
+/* ===== Certificate ===== */
+.cert{max-width:820px;margin:2rem auto;background:linear-gradient(160deg,#151d38,#0e1425);border:1px solid var(--violet);border-radius:24px;padding:3rem;text-align:center;position:relative;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:12px;border:2px dashed rgba(124,92,255,.35);border-radius:18px;pointer-events:none}
+.cert .seal{width:80px;height:80px;margin:0 auto 1rem;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:2rem}
+.cert h2{font-size:1.6rem;margin:.6rem 0}
+.cert .name{font-size:2rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:.8rem 0}
+.cert p{color:var(--muted)}
+.cert .cert-id{margin-top:1.4rem;font-size:.8rem;color:var(--muted);font-family:monospace}
+/* ===== Misc ===== */
+.footer{border-top:1px solid var(--line);padding:2.5rem 0;margin-top:3rem;color:var(--muted);text-align:center}
+.toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%);background:var(--card2);border:1px solid var(--violet);padding:.8rem 1.6rem;border-radius:14px;z-index:99;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:pop .2s}
+@keyframes pop{from{transform:translateX(50%) translateY(10px);opacity:0}}
+.empty{text-align:center;color:var(--muted);padding:3rem 1rem}
+.pill-user{display:flex;align-items:center;gap:.5rem;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:.3rem .9rem;font-size:.9rem;font-weight:700}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;inset:0;border:none}.no-print{display:none}}
+/* ===== Offline & PWA ===== */
+#offline-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:#451a1a;color:#fecaca;text-align:center;padding:.6rem 1rem;font-size:.9rem;border-top:1px solid #7f1d1d}
+body.offline #offline-bar{display:block}
+.offline-note{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:2.5rem 1.5rem;text-align:center;color:var(--muted);margin-bottom:1rem;line-height:2}
+.offline-note b{color:var(--text)}
+#install-btn{display:none;background:var(--card2);border:1px solid var(--line);color:var(--cyan);border-radius:10px;padding:.35rem .8rem;font-size:.85rem;font-weight:700}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="container nav-in" id="nav"></div></nav>
+<div id="offline-bar">📴 أنت offline دلوقتي — الدروس المكتوبة والتمارين شغالة عادي، الفيديوهات بس محتاجة نت.</div>
+<main id="app"></main>
+<footer class="footer"><div class="container">
+  <div class="brand" style="justify-content:center;margin-bottom:.6rem" id="foot-brand"></div>
+  <p>اتعلم البرمجة خطوة بخطوة — دروس فيديو، شرح مكتوب، وتجربة كود حية.</p>
+  <p style="margin-top:.5rem;font-size:.85rem">Kodawy © 2026 — تطوير <b>كريم أحمد Kareem Ahmad</b> — <a href="tel:+201093370905" dir="ltr" style="color:var(--cyan)">+20 109 337 0905</a> · <a href="tel:+201288891323" dir="ltr" style="color:var(--cyan)">+20 128 889 1323</a> — نسخة تجريبية أولى</p>
+</div></footer>
+<script>
+"use strict";
+/* ================= Data layer (localStorage) ================= */
+const DB = {
+  get(k, d){ try{ const v = localStorage.getItem("kodawy_"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("kodawy_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const LOGO_SVG = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><text x="32" y="42" font-family="monospace" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle">&lt;/&gt;</text></svg>';
+const BRAND = LOGO_SVG + '<span><span class="en">Kodawy</span> <span style="color:var(--muted);font-size:.85rem">كوداوي</span></span>';
+
+const SEED_COURSES = [
+  { id:"html-css", title:"أساسيات HTML و CSS", desc:"ابني أول صفحة ويب ليك من الصفر: الوسوم الأساسية، التنسيق بالألوان والخطوط، وتخطيط الصفحات.", level:"مبتدئ", color:"#f97316", badge:"<>",
+    lessons:[
+      {id:"h1", title:"مقدمة: إيه هي صفحة الويب؟", type:"video", dur:"١٠ دقائق", vid:"video/kodawy-full-h1-webpage.mp4"},
+      {id:"h2", title:"الوسوم الأساسية: فيديو + شرح مكتوب", type:"article", dur:"٨ دقائق", vid:"video/kodawy-full-h2-tags.mp4", body:"intro-tags"},
+      {id:"h3", title:"تمرين عملي: صفحتك الشخصية", type:"practice", dur:"١٤ دقيقة", vid:"video/kodawy-full-h3-practice.mp4", starter:"html-bio"}
+    ]},
+  { id:"js", title:"JavaScript من الصفر", desc:"اتعلم لغة الويب الأشهر: المتغيرات، الشروط، الدوال، والتعامل مع الصفحة.", level:"مبتدئ", color:"#fbbf24", badge:"JS",
+    lessons:[
+      {id:"j1", title:"الشروط: if و else", type:"video", dur:"١٢ دقيقة", yt:"cFjj7wW6wro", desc:"Learn JavaScript In Arabic — Elzero Web School"},
+      {id:"j2", title:"شرح مكتوب: المتغيرات والدوال", type:"article", dur:"١٠ دقائق", body:"js-vars"},
+      {id:"j3", title:"تمرين عملي: زرار يتفاعل معاك", type:"practice", dur:"١٥ دقيقة", starter:"js-button"}
+    ]},
+  { id:"python", title:"Python للمبتدئين", desc:"لغة سهلة وقوية: الأساسيات، القوائم، وبناء تطبيق مهام كامل.", level:"مبتدئ", color:"#22d3ee", badge:"Py",
+    lessons:[
+      {id:"p1", title:"مشروع: تطبيق المهام ببايثون", type:"video", dur:"٢٥ دقيقة", yt:"xNm6y8SYcs4", desc:"بناء تطبيق المهام بلغة بايثون — Codezilla"},
+      {id:"p2", title:"شرح مكتوب: أول برنامج بايثون", type:"article", dur:"٧ دقائق", body:"py-first"}
+    ]}
+];
+const SEED_PROJECTS = [
+  {id:"pr1", title:"صفحة شخصية", desc:"صفحة تعرّف عنك: اسمك، صورتك، وهواياتك بـ HTML و CSS.", course:"html-css"},
+  {id:"pr2", title:"آلة حاسبة", desc:"آلة حاسبة بسيطة بالأزرار باستخدام JavaScript.", course:"js"},
+  {id:"pr3", title:"لعبة تخمين رقم", desc:"الكمبيوتر يختار رقم وإنت تحاول تخمنه — Python.", course:"python"}
+];
+const ARTICLES = {
+  "intro-tags": `<h3>إيه هو HTML؟</h3><p>HTML هي لغة بناء صفحات الويب. كل حاجة بتشوفها على أي موقع — نصوص، صور، أزرار — متكتبة بوسوم (Tags) بتقول للمتصفح يعرض إيه.</p><h3>أهم الوسوم</h3><ul><li><code>&lt;h1&gt;</code> لحد <code>&lt;h6&gt;</code> — عناوين من الأكبر للأصغر</li><li><code>&lt;p&gt;</code> — فقرة نصية</li><li><code>&lt;img&gt;</code> — صورة</li><li><code>&lt;a&gt;</code> — لينك لصفحة تانية</li><li><code>&lt;button&gt;</code> — زرار</li></ul><h3>مثال كامل</h3><pre>&lt;h1&gt;أهلاً بالعالم&lt;/h1&gt;\n&lt;p&gt;دي أول صفحة أعملها بنفسي&lt;/p&gt;\n&lt;button&gt;اضغط هنا&lt;/button&gt;</pre><p>جرب الكود ده بنفسك في <b>محرر الأكواد</b> — هتلاقيه في القائمة فوق.</p>`,
+  "js-vars": `<h3>المتغيرات</h3><p>المتغير هو مكان بتحفظ فيه قيمة في الذاكرة، زي اسمك أو سنك:</p><pre>let name = "كريم";\nlet age = 21;</pre><h3>الدوال</h3><p>الدالة هي بلوك كود بتنفذه وقت ما تحب، وبتقدر تديله مدخلات ويرجعلك نتيجة:</p><pre>function greet(name) {\n  return "أهلاً يا " + name;\n}\nconsole.log(greet("كريم"));</pre><h3>جرب بنفسك</h3><p>افتح محرر الأكواد، اختار تبويب <b>JS</b>، واكتب <code>console.log("أنا ببرمج!")</code> ودوس تشغيل.</p>`,
+  "py-first": `<h3>أول برنامج</h3><p>بايثون مشهورة إنها أسهل لغة تبدأ بيها. أول برنامج ليك سطر واحد بس:</p><pre>print("أهلاً بالعالم")</pre><h3>المتغيرات والقوائم</h3><pre>name = "Kareem"\nskills = ["HTML", "CSS", "Python"]\nfor s in skills:\n    print("بيتعلم:", s)</pre><p>لاحظ إن مفيش أقواس ولا فواصل منقوطة — بايثون بتعتمد على المسافات (Indentation) عشان تنظم الكود.</p>`
+};
+const STARTERS = {
+  "html-bio": {html:"<h1>اسمك هنا</h1>\n<p>اكتب نبذة عن نفسك...</p>\n<button>تواصل معايا</button>", css:"body { font-family: sans-serif; text-align: center; padding: 2rem; }\nh1 { color: #7c5cff; }\nbutton { background: #22d3ee; border: none; padding: 10px 24px; border-radius: 8px; font-size: 16px; }", js:""},
+  "js-button": {html:"<h2 id='counter'>0</h2>\n<button onclick='add()'>دوس عليّا</button>", css:"body { font-family: sans-serif; text-align: center; padding: 2rem; }\nbutton { font-size: 18px; padding: 10px 20px; }", js:"let count = 0;\nfunction add() {\n  count++;\n  document.getElementById('counter').textContent = count;\n}"}
+};
+const ED_DEFAULT = {html:"<h1>جرب كودك هنا</h1>\n<p>اكتب HTML و CSS و JavaScript ودوس تشغيل.</p>\n<button onclick=\"hello()\">اضغطني</button>", css:"body { font-family: sans-serif; text-align: center; padding: 2rem; background: #f5f7ff; }\nh1 { color: #7c5cff; }\nbutton { background: linear-gradient(120deg,#7c5cff,#22d3ee); color: white; border: none; padding: 12px 28px; border-radius: 10px; font-size: 16px; cursor: pointer; }", js:"function hello() {\n  console.log('برافو! أول كود ليك شغال');\n  alert('أهلاً بيك في كوداوي!');\n}"};
+
+function seed(){
+  if(!DB.get("users")) DB.set("users", [
+    {name:"مستخدم تجريبي", email:"demo@kodawy.com", pass:btoa("demo123"), role:"student", joined:"2026-12-01"}
+  ]);
+  if(!DB.get("courses")) DB.set("courses", SEED_COURSES);
+  if(!DB.get("projects")) DB.set("projects", SEED_PROJECTS);
+  if(!DB.get("progress")) DB.set("progress", {"demo@kodawy.com":{"html-css":["h1"],"js":[]}});
+  DB.set("seeded_v1", true);
+}
+Object.assign(ARTICLES, {
+  "prog-what": `<h3>البرمجة يعني إيه؟</h3><p>البرمجة ببساطة إنك تكتب أوامر واضحة للكمبيوتر، خطوة بخطوة، عشان ينفذ اللي إنت عايزه. الأوامر دي بتتكتب بـ<b>لغة برمجة</b> زي JavaScript أو Python أو Java.</p><h3>ليه أتعلمها؟</h3><ul><li>بتبني مواقع وتطبيقات وألعاب</li><li>بتفهم التكنولوجيا اللي حواليك بدل ما تستعملها بس</li><li>سوق شغل كبير في مصر والعالم</li></ul><h3>أنصحك تبدأ بإيه؟</h3><p>ابدأ بدورة <b>أساسيات HTML و CSS</b> وبعدين <b>JavaScript</b> — هتلاقيهم في صفحة الدورات.</p>`,
+  "prog-vars": `<h3>المتغير إيه؟</h3><p>المتغير هو اسم بتحفظ بيه قيمة في الذاكرة، عشان تستعملها بعدين:</p><pre>let name = "Kareem";   // نص (String)\nlet age = 21;          // رقم (Number)\nlet isStudent = true;  // صح أو غلط (Boolean)</pre><h3>أنواع البيانات الأساسية</h3><ul><li><b>String</b> — أي نص بين علامتي تنصيص</li><li><b>Number</b> — أرقام صحيحة أو عشرية</li><li><b>Boolean</b> — true أو false بس</li></ul><p>جرب في محرر الأكواد (تبويب JS): <code>console.log("اسمي " + "كريم")</code></p>`,
+  "prog-conds": `<h3>إزاي البرنامج بياخد قرار؟</h3><p>بجملة <code>if</code>: لو الشرط صح، نفذ الكود؛ ولو لأ، نفذ كود تاني مع <code>else</code>.</p><pre>let age = 20;\nif (age >= 18) {\n  console.log("تقدر تصوّت");\n} else {\n  console.log("لسه صغير");\n}</pre><p>لاحظ علامات المقارنة: <code>&gt;</code> أكبر، <code>&lt;</code> أصغر، <code>===</code> يساوي، <code>!==</code> لا يساوي.</p>`,
+  "prog-loops": `<h3>التكرار من غير تعب</h3><p>عايز تنفذ أمر ١٠٠ مرة؟ متكتبش ١٠٠ سطر — استخدم الحلقات (Loops):</p><pre>for (let i = 1; i <= 5; i++) {\n  console.log("سطر رقم " + i);\n}</pre><h3>أنواع الحلقات</h3><ul><li><code>for</code> — لما تعرف عدد المرات</li><li><code>while</code> — لما تكرر لحد ما شرط يبطل</li></ul>`,
+  "prog-funcs": `<h3>الدالة (Function)</h3><p>الدالة هي بلوك كود ليه اسم، بتنفذه وقت ما تحب، وتقدر تديله مدخلات ويرجعلك نتيجة:</p><pre>function add(a, b) {\n  return a + b;\n}\nconsole.log(add(3, 4));  // 7</pre><p>الدوال بتخلي كودك مرتب ومتعاد استخدامه بدل ما تكرر نفس السطور.</p>`,
+  "java-intro": `<h3>ليه Java؟</h3><p>Java من أشهر لغات البرمجة في العالم: تطبيقات أندرويد، أنظمة البنوك والشركات الكبيرة، ومتطلبة في سوق الشغل.</p><h3>أول برنامج</h3><pre>public class Main {\n  public static void main(String[] args) {\n    System.out.println("أهلاً بالعالم");\n  }\n}</pre><h3>إزاي أجرب؟</h3><p>Java محتاجة بيئة تشغيل، فمش هتشتغل في محرر المتصفح بتاعنا. جرب كودك على <a href="https://www.programiz.com/java-programming/online-compiler/" target="_blank" rel="noopener" style="color:var(--cyan)">مترجم Java أونلاين من Programiz</a> — يشتغل من المتصفح من غير ما تنزل حاجة.</p>`,
+  "py-lists": `<h3>القوائم في بايثون</h3><p>القائمة (List) بتحفظ مجموعة قيم في متغير واحد:</p><pre>skills = ["HTML", "CSS", "Python"]\nprint(skills[0])        # HTML\nskills.append("Java")   # ضيف عنصر جديد</pre><h3>اللف على القائمة</h3><pre>for skill in skills:\n    print("بيتعلم: " + skill)</pre><p>لاحظ المسافات في أول السطر — بايثون بتعتمد عليها عشان تعرف الكود التابع للحلقة.</p>`
+});
+const SEED_COURSES_V2 = [
+  { id:"fundamentals", title:"أساسيات البرمجة", desc:"الأساس اللي أي مبرمج محتاجه: يعني إيه برمجة، المتغيرات، الشروط، الحلقات، والدوال — بلغة بسيطة وأمثلة تجربها فورًا.", level:"مبتدئ", color:"#a78bfa", badge:"01",
+    lessons:[
+      {id:"f1", title:"إيه هي البرمجة أصلاً؟", type:"article", dur:"٥ دقائق", body:"prog-what"},
+      {id:"f2", title:"المتغيرات وأنواع البيانات", type:"article", dur:"٨ دقائق", body:"prog-vars"},
+      {id:"f3", title:"الشروط: إزاي البرنامج بيقرر", type:"article", dur:"٧ دقائق", body:"prog-conds"},
+      {id:"f4", title:"الحلقات: كرر من غير ما تزهق", type:"article", dur:"٧ دقائق", body:"prog-loops"},
+      {id:"f5", title:"الدوال: نظم كودك", type:"article", dur:"٨ دقائق", body:"prog-funcs"},
+      {id:"f6", title:"تمرين شامل في المحرر", type:"practice", dur:"٢٠ دقيقة", starter:"js-button"}
+    ]},
+  { id:"java", title:"Java من الصفر", desc:"لغة الشركات الكبيرة وتطبيقات أندرويد: مقدمة، أول برنامج، كورس كامل ٢١ ساعة، ومبادئ الـ OOP.", level:"مبتدئ", color:"#fb7185", badge:"J",
+    lessons:[
+      {id:"v1", title:"الدرس الأول: مقدمة Java للمبتدئين", type:"video", dur:"١٥ دقيقة", yt:"lKpGdp53jE8", desc:"دورة تعلم لغة Java للمبتدئين"},
+      {id:"v2", title:"شرح مكتوب: أول برنامج Java", type:"article", dur:"١٠ دقائق", body:"java-intro"},
+      {id:"v3", title:"الكورس الكامل: ٢١ ساعة من الصفر للاحتراف", type:"video", dur:"٢١ ساعة", yt:"bF79P8fvhbs", desc:"كورس الجافا الكامل بالعربي"},
+      {id:"v4", title:"تصميم البرامج بالكائنات OOP", type:"video", dur:"٢٠ دقيقة", yt:"ezCkDASvV3U", desc:"Java OOP in Arabic for Beginners"}
+    ]}
+];
+const PY_EXTRA_LESSON = {id:"p3", title:"شرح مكتوب: القوائم والحلقات", type:"article", dur:"٨ دقائق", body:"py-lists"};
+function migrate(){
+  if(!DB.get("seeded_v2")){
+    const courses = DB.get("courses", []);
+    const have = {}; courses.forEach(c=>have[c.id]=true);
+    SEED_COURSES_V2.forEach(c=>{ if(!have[c.id]) courses.push(c); });
+    const py = courses.find(c=>c.id==="python");
+    if(py && !py.lessons.find(l=>l.id==="p3")) py.lessons.push(PY_EXTRA_LESSON);
+    DB.set("courses", courses);
+    DB.set("seeded_v2", true);
+  }
+}
+Object.assign(ARTICLES, {
+  "java-oop": `<h3>الـ OOP ببساطة</h3><p>البرمجة كائنية التوجه (OOP) طريقة تنظم بيها كودك حوالين <b>كائنات</b>: كل كائن ليه بيانات (خصائص) وأفعال (دوال).</p><h3>المفاهيم الأربعة</h3><ul><li><b>الكلاس والكائن</b> — الكلاس هو القالب، والكائن نسخة منه</li><li><b>التغليف (Encapsulation)</b> — اخفي التفاصيل الداخلية</li><li><b>الوراثة (Inheritance)</b> — كلاس ياخد خصائص كلاس تاني</li><li><b>تعدد الأشكال (Polymorphism)</b> — نفس الفعل بأشكال مختلفة</li></ul><pre>class Student {\n  String name;\n  void study() {\n    System.out.println(name + " بيذاكر");\n  }\n}</pre>`,
+  "java-next": `<h3>خلّصت المراحل؟ الخطوة الجاية</h3><ul><li>طبّق على مشاريع صغيرة: آلة حاسبة، نظام طلاب، قائمة مهام</li><li>جرب كودك على <a href="https://www.programiz.com/java-programming/online-compiler/" target="_blank" rel="noopener" style="color:var(--cyan)">مترجم Programiz أونلاين</a></li><li>راجع دورة <b>قواعد البيانات و SQL</b> — أي تطبيق جاد محتاج قاعدة بيانات</li><li>بعدها: أساسيات أندرويد أو Spring Boot لو عايز شغل شركات</li></ul>`,
+  "sql-intro": `<h3>قاعدة البيانات يعني إيه؟</h3><p>قاعدة البيانات هي مكان منظم بنخزن فيه البيانات عشان نرجعها بسرعة. أي موقع فيه حسابات أو منتجات وراه قاعدة بيانات.</p><h3>المفاهيم الأساسية</h3><ul><li><b>جدول (Table)</b> — زي شيت إكسيل: مثلًا جدول "الطلاب"</li><li><b>صف (Row)</b> — سجل واحد: طالب واحد</li><li><b>عمود (Column)</b> — خاصية: الاسم، السن، الإيميل</li><li><b>SQL</b> — اللغة اللي بنكلم بيها قاعدة البيانات</li></ul><h3>أشهر الأنظمة</h3><p>MySQL وPostgreSQL وSQLite — كلهم بيفهموا SQL بفروق بسيطة.</p>`,
+  "sql-commands": `<h3>أهم أوامر SQL</h3><pre>-- إنشاء جدول\nCREATE TABLE students (\n  id INT, name VARCHAR(50), age INT\n);\n\n-- إضافة بيانات\nINSERT INTO students VALUES (1, 'Kareem', 21);\n\n-- قراءة البيانات\nSELECT * FROM students WHERE age >= 18;\n\n-- تعديل وحذف\nUPDATE students SET age = 22 WHERE id = 1;\nDELETE FROM students WHERE id = 1;</pre><p>جرب الأوامر دي بنفسك على <a href="https://www.programiz.com/sql/online-compiler/" target="_blank" rel="noopener" style="color:var(--cyan)">محرر SQL أونلاين من Programiz</a> — من غير أي تنزيل.</p>`
+});
+const SEED_JAVA_V3 = { id:"java", title:"Java من الصفر للاحتراف", desc:"من أول برنامج لحد الـ OOP والكورس الشامل — متقسمة مراحل تمشي فيها بالترتيب.", level:"مبتدئ", color:"#fb7185", badge:"J",
+  lessons:[
+    {id:"v1", stage:"المرحلة ١: الأساسيات", title:"الدرس الأول: مقدمة Java للمبتدئين", type:"video", dur:"١٥ دقيقة", yt:"lKpGdp53jE8", desc:"دورة تعلم لغة Java للمبتدئين"},
+    {id:"v2", stage:"المرحلة ١: الأساسيات", title:"شرح مكتوب: أول برنامج Java", type:"article", dur:"١٠ دقائق", body:"java-intro"},
+    {id:"v3", stage:"المرحلة ٢: البرمجة كائنية التوجه OOP", title:"تصميم البرامج بالكائنات OOP", type:"video", dur:"٢٠ دقيقة", yt:"ezCkDASvV3U", desc:"Java OOP in Arabic for Beginners"},
+    {id:"v4", stage:"المرحلة ٢: البرمجة كائنية التوجه OOP", title:"شرح مكتوب: مفاهيم OOP ببساطة", type:"article", dur:"٨ دقائق", body:"java-oop"},
+    {id:"v5", stage:"المرحلة ٣: الكورس الشامل والخطوة الجاية", title:"كورس الجافا الكامل: ٢١ ساعة من الصفر للاحتراف", type:"video", dur:"٢١ ساعة", yt:"bF79P8fvhbs", desc:"كورس الجافا الكامل بالعربي"},
+    {id:"v6", stage:"المرحلة ٣: الكورس الشامل والخطوة الجاية", title:"إزاي تكمل بعد الكورس؟", type:"article", dur:"٥ دقائق", body:"java-next"}
+  ]};
+const SEED_SQL_V3 = { id:"sql", title:"قواعد البيانات و SQL", desc:"إيه هي قاعدة البيانات، الجداول والصفوف، وأهم أوامر SQL: إنشاء، إضافة، استخراج، تعديل وحذف.", level:"مبتدئ", color:"#34d399", badge:"DB",
+  lessons:[
+    {id:"s1", title:"افهم Database و SQL في ١٠ دقايق", type:"video", dur:"١٠ دقائق", yt:"lYLU4_L8ARg", desc:"افهمها ببساطة"},
+    {id:"s2", title:"شرح مكتوب: إيه هي قاعدة البيانات؟", type:"article", dur:"٧ دقائق", body:"sql-intro"},
+    {id:"s3", title:"إنشاء وحذف قاعدة البيانات", type:"video", dur:"١٠ دقائق", yt:"6sg90Yl01qs", desc:"Learn MySQL In Arabic — Zetawi Tech"},
+    {id:"s4", title:"شرح مكتوب: أوامر SQL الأساسية", type:"article", dur:"١٠ دقائق", body:"sql-commands"},
+    {id:"s5", title:"استخراج البيانات بـ SELECT", type:"video", dur:"١٢ دقيقة", yt:"ydcV81DYboM", desc:"SQL SELECT — محمد فتحي"}
+  ]};
+function migrate3(){
+  if(!DB.get("seeded_v3")){
+    let courses = DB.get("courses", []);
+    courses = courses.filter(c=>c.id!=="java");
+    courses.push(SEED_JAVA_V3);
+    if(!courses.find(c=>c.id==="sql")) courses.push(SEED_SQL_V3);
+    DB.set("courses", courses);
+    DB.set("seeded_v3", true);
+  }
+}
+const STAGES_V4 = {
+  "fundamentals": {"f1":"المرحلة ١: البداية","f2":"المرحلة ١: البداية","f3":"المرحلة ٢: القرارات والتكرار","f4":"المرحلة ٢: القرارات والتكرار","f5":"المرحلة ٣: الدوال والتطبيق","f6":"المرحلة ٣: الدوال والتطبيق"},
+  "html-css": {"h1":"المرحلة ١: الأساسيات","h2":"المرحلة ١: الأساسيات","h3":"المرحلة ٢: التطبيق العملي"},
+  "js": {"j1":"المرحلة ١: الأساسيات","j2":"المرحلة ١: الأساسيات","j3":"المرحلة ٢: التطبيق العملي"},
+  "python": {"p2":"المرحلة ١: الأساسيات","p3":"المرحلة ١: الأساسيات","p1":"المرحلة ٢: المشروع العملي"},
+  "sql": {"s1":"المرحلة ١: المفاهيم","s2":"المرحلة ١: المفاهيم","s3":"المرحلة ٢: الأوامر العملية","s4":"المرحلة ٢: الأوامر العملية","s5":"المرحلة ٢: الأوامر العملية"}
+};
+const ORDER_V4 = {"python":["p2","p3","p1"]};
+function migrate4(){
+  if(!DB.get("seeded_v4")){
+    const courses = DB.get("courses", []);
+    courses.forEach(c=>{
+      const sm = STAGES_V4[c.id];
+      if(sm) c.lessons.forEach(l=>{ if(sm[l.id]) l.stage = sm[l.id]; });
+      const ord = ORDER_V4[c.id];
+      if(ord) c.lessons.sort((a,b)=>{ const i=ord.indexOf(a.id), j=ord.indexOf(b.id); return (i<0?999:i)-(j<0?999:j); });
+    });
+    DB.set("courses", courses);
+    DB.set("seeded_v4", true);
+  }
+  if(!DB.get("seeded_v5")){
+    const courses = DB.get("courses", []);
+    const hc = courses.find(c=>c.id==="html-css");
+    if(hc){
+      const vids = {h1:"video/kodawy-full-h1-webpage.mp4", h2:"video/kodawy-full-h2-tags.mp4", h3:"video/kodawy-full-h3-practice.mp4"};
+      hc.lessons.forEach(l=>{ if(vids[l.id]){ l.vid = vids[l.id]; delete l.yt; delete l.desc; } });
+      const h2 = hc.lessons.find(l=>l.id==="h2"); if(h2){ h2.dur = "٨ دقائق"; h2.title = "الوسوم الأساسية: فيديو + شرح مكتوب"; }
+      const h3 = hc.lessons.find(l=>l.id==="h3"); if(h3) h3.dur = "١٤ دقيقة";
+    }
+    DB.set("courses", courses);
+    let users = DB.get("users", []);
+    users = users.filter(u=>u.email!=="admin@kodawy.com");
+    const du = users.find(u=>u.email==="demo@kodawy.com");
+    if(du){ du.name = "مستخدم تجريبي"; }
+    DB.set("users", users);
+    DB.set("seeded_v5", true);
+  }
+}
+seed();
+migrate();
+migrate3();
+migrate4();
+</script>
+<script>
+"use strict";
+/* ================= Helpers & auth ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+const session = () => DB.get("session", null);
+const currentUser = () => { const s=session(); if(!s) return null; return (DB.get("users",[])).find(u=>u.email===s.email)||null; };
+function progressOf(email){ return DB.get("progress",{})[email]||{}; }
+function courseProgress(email, courseId){
+  const c = DB.get("courses",[]).find(x=>x.id===courseId); if(!c) return 0;
+  const done = (progressOf(email)[courseId]||[]);
+  return c.lessons.length ? Math.round(done.length/c.lessons.length*100) : 0;
+}
+function levelTag(l){ return l==="مبتدئ" ? "tag-beg" : l==="متوسط" ? "tag-int" : "tag-adv"; }
+function go(h){ location.hash = h; }
+function lessonGroups(c){
+  const groups=[]; let cur=null;
+  c.lessons.forEach(l=>{
+    const s=l.stage||"";
+    if(!cur||cur.stage!==s){cur={stage:s,lessons:[]};groups.push(cur);}
+    cur.lessons.push(l);
+  });
+  return groups;
+}
+function lessonRow(c,l,done){
+  const i=c.lessons.indexOf(l);
+  const isDone=done.includes(l.id);
+  const ic=l.type==="video"?"🎬":l.type==="article"?"📖":"⚡";
+  const tn=l.type==="video"?"فيديو":l.type==="article"?"شرح مكتوب":"تمرين عملي";
+  return `<div class="lesson-row" onclick="openLesson('${c.id}','${l.id}')">
+    ${isDone?`<div class="done-badge">✓</div>`:`<div class="num">${i+1}</div>`}
+    <div class="lt"><b>${esc(l.title)}</b><br><small>${ic} ${l.dur?esc(l.dur):""}</small></div>
+    <span class="lesson-type">${tn}</span>
+  </div>`;
+}
+
+/* ================= Nav ================= */
+function renderNav(){
+  const u = currentUser();
+  const h = location.hash || "#/";
+  const link = (href,label)=>`<a href="${href}" class="${h===href||h.startsWith(href+"/")?"active":""}">${label}</a>`;
+  let right;
+  if(u){
+    right = link("#/dashboard","لوحتي") +
+      (u.role==="admin" ? link("#/admin","لوحة التحكم") : "") +
+      `<span class="pill-user">${esc(u.name)}</span>` +
+      `<button class="linkish" onclick="logout()">خروج</button>`;
+  } else {
+    right = link("#/login","تسجيل الدخول") + `<a class="btn btn-primary btn-sm" href="#/signup">ابدأ مجانًا</a>`;
+  }
+  $("#nav").innerHTML = `<a class="brand" href="#/">${BRAND}</a>
+    <div class="nav-links">${link("#/courses","الدورات")}${link("#/editor","محرر الأكواد")}<button id="install-btn" onclick="installApp()">📲 تثبيت التطبيق</button>${right}</div>`;
+  $("#foot-brand").innerHTML = BRAND;
+}
+function logout(){ DB.set("session", null); toast("سجلت خروجك"); go("#/"); }
+
+/* ================= Views ================= */
+function vLanding(){
+  const courses = DB.get("courses",[]);
+  const lessons = courses.reduce((n,c)=>n+c.lessons.length,0);
+  return `
+  <section class="hero"><div class="container">
+    <span class="hero-badge">منصة عربية لتعليم البرمجة</span>
+    <h1>اتعلم البرمجة <span class="g">بالعربي</span><br>وطبّق بإيدك فورًا</h1>
+    <p>دروس فيديو، شرح مكتوب مبسّط، ومحرر أكواد جوه المتصفح تجرب فيه على طول — من أول سطر كود لحد ما توصل لشهادة إتمام.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#/signup">ابدأ التعلم مجانًا</a>
+      <a class="btn btn-ghost" href="#/courses">تصفح الدورات</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>${courses.length}</b><span>دورات تدريبية</span></div>
+      <div class="stat"><b>${lessons}</b><span>درس تفاعلي</span></div>
+      <div class="stat"><b>٪١٠٠</b><span>مجاني للتجربة</span></div>
+    </div>
+  </div></section>
+  <section class="section"><div class="container">
+    <h2>ليه كوداوي؟</h2><p class="sub">كل اللي محتاجه عشان تبدأ مشوارك في البرمجة في مكان واحد.</p>
+    <div class="grid grid-3">
+      <div class="card hover"><div class="icon">🎬</div><h3>دروس فيديو وشرح مكتوب</h3><p>كل درس بالفيديو ومعاه شرح مكتوب ترجعله في أي وقت.</p></div>
+      <div class="card hover"><div class="icon">⚡</div><h3>محرر أكواد مباشر</h3><p>اكتب وجرب HTML و CSS و JavaScript من غير ما تنزل أي برنامج.</p></div>
+      <div class="card hover"><div class="icon">📈</div><h3>تتبع تقدمك</h3><p>اعرف وصلت لفين في كل دورة، وكامل درس ورا درس.</p></div>
+      <div class="card hover"><div class="icon">🏆</div><h3>شهادات إتمام</h3><p>خلّص كل دروس الدورة وخد شهادة باسمك تفتخر بيها.</p></div>
+      <div class="card hover"><div class="icon">🛠️</div><h3>مشاريع عملية</h3><p>طبّق اللي اتعلمته في مشاريع حقيقية تضيفها لشغلك.</p></div>
+      <div class="card hover"><div class="icon">👨‍🏫</div><h3>لوحة تحكم للمدرس</h3><p>أضف دروس وفيديوهات ومشاريع جديدة وتابع تقدم المستخدمين.</p></div>
+    </div>
+  </div></section>
+  <section class="section"><div class="container">
+    <h2>تواصل معانا</h2><p class="sub">عندك سؤال أو اقتراح لدرس جديد؟ كلمنا على طول.</p>
+    <div class="card" style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;max-width:640px">
+      <div class="avatar">K</div>
+      <div style="flex:1;min-width:220px">
+        <h3>كريم أحمد <span class="en" style="color:var(--muted);font-weight:600;font-size:.9em">Kareem Ahmad</span></h3>
+        <p>مؤسس ومطوّر منصة كوداوي</p>
+        <p style="margin-top:.2rem"><a href="tel:+201093370905" dir="ltr" style="color:var(--cyan);font-weight:700">+20 109 337 0905</a> &nbsp;·&nbsp; <a href="tel:+201288891323" dir="ltr" style="color:var(--cyan);font-weight:700">+20 128 889 1323</a></p>
+      </div>
+      <a class="btn btn-primary" href="https://wa.me/201093370905" target="_blank" rel="noopener">تواصل واتساب 💬</a>
+    </div>
+  </div></section>
+  <section class="section"><div class="container">
+    <h2>الدورات المتاحة</h2><p class="sub">ابدأ بالدورة اللي تناسب مستواك.</p>
+    <div class="grid grid-3">${courses.map(courseCard).join("")}</div>
+  </div></section>`;
+}
+function courseCard(c){
+  return `<div class="card hover course-card">
+    <div class="course-top"><div class="course-badge" style="background:${c.color}">${esc(c.badge)}</div>
+    <div><h3>${esc(c.title)}</h3><span class="tag ${levelTag(c.level)}">${esc(c.level)}</span></div></div>
+    <p>${esc(c.desc)}</p>
+    <div class="course-meta"><span>📚 ${c.lessons.length} دروس</span></div>
+    <a class="btn btn-ghost btn-sm" href="#/course/${c.id}" style="margin-top:auto">افتح الدورة</a>
+  </div>`;
+}
+function vCourses(){
+  const courses = DB.get("courses",[]);
+  const u = currentUser();
+  return `<section class="section"><div class="container">
+    <h2>كل الدورات</h2><p class="sub">${courses.length} دورات متاحة دلوقتي.</p>
+    <div class="grid grid-2">${courses.map(c=>{
+      const p = u ? courseProgress(u.email,c.id) : 0;
+      return `<div class="card hover course-card">
+        <div class="course-top"><div class="course-badge" style="background:${c.color}">${esc(c.badge)}</div>
+        <div><h3>${esc(c.title)}</h3><span class="tag ${levelTag(c.level)}">${esc(c.level)}</span></div></div>
+        <p>${esc(c.desc)}</p>
+        ${u?`<div><div class="course-meta" style="margin-bottom:.3rem"><span>تقدمك: ${p}٪</span></div><div class="progress"><i style="width:${p}%"></i></div></div>`:""}
+        <a class="btn btn-primary btn-sm" href="#/course/${c.id}" style="margin-top:auto">${u&&p>0?"كمّل التعلم":"ابدأ الدورة"}</a>
+      </div>`;}).join("")}</div>
+  </div></section>`;
+}
+function vCourse(id){
+  const c = DB.get("courses",[]).find(x=>x.id===id);
+  if(!c) return `<div class="empty">الدورة مش موجودة. <a href="#/courses">ارجع للدورات</a></div>`;
+  const u = currentUser();
+  const done = u ? (progressOf(u.email)[c.id]||[]) : [];
+  const p = u ? courseProgress(u.email,c.id) : 0;
+  const projects = DB.get("projects",[]).filter(x=>x.course===id);
+  return `<section class="section"><div class="container">
+    <a href="#/courses" style="color:var(--muted)">→ كل الدورات</a>
+    <div class="card" style="margin:1rem 0 2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">
+      <div class="course-badge" style="background:${c.color};width:64px;height:64px;font-size:1.3rem">${esc(c.badge)}</div>
+      <div style="flex:1;min-width:240px">
+        <h2 style="margin-bottom:.2rem">${esc(c.title)}</h2>
+        <span class="tag ${levelTag(c.level)}">${esc(c.level)}</span>
+        <p style="margin-top:.5rem">${esc(c.desc)}</p>
+        ${u?`<div style="margin-top:.8rem"><div class="course-meta" style="margin-bottom:.3rem"><span>تقدمك: ${p}٪ (${done.length}/${c.lessons.length})</span></div><div class="progress"><i style="width:${p}%"></i></div></div>`:""}
+      </div>
+      ${p===100?`<a class="btn btn-primary" href="#/certificate/${c.id}">🏆 شهادتك جاهزة</a>`:""}
+    </div>
+    <h3 style="margin-bottom:1rem">${c.lessons.some(l=>l.stage)?"المراحل والدروس":"الدروس"}</h3>
+    ${lessonGroups(c).map(g=>`
+      ${g.stage?`<h4 style="margin:1.4rem 0 .8rem;color:var(--cyan);font-size:1.05rem">${esc(g.stage)}</h4>`:""}
+      ${g.lessons.map(l=>lessonRow(c,l,done)).join("")}`).join("")}
+    ${projects.length?`<h3 style="margin:2rem 0 1rem">مشاريع الدورة</h3><div class="grid grid-2">${projects.map(pr=>`
+      <div class="card"><h3>🛠️ ${esc(pr.title)}</h3><p>${esc(pr.desc)}</p></div>`).join("")}</div>`:""}
+  </div></section>`;
+}
+function openLesson(cid,lid){
+  if(!currentUser()){ toast("سجل دخولك الأول عشان تفتح الدروس"); go("#/login"); return; }
+  go("#/lesson/"+cid+"/"+lid);
+}
+</script>
+<script>
+"use strict";
+function vLesson(cid,lid){
+  const c = DB.get("courses",[]).find(x=>x.id===cid);
+  const l = c && c.lessons.find(x=>x.id===lid);
+  if(!l) return `<div class="empty">الدرس مش موجود.</div>`;
+  const u = currentUser();
+  const done = u && (progressOf(u.email)[cid]||[]).includes(lid);
+  let body = "";
+  const vidHtml = l.vid ? `<div class="video-wrap"><video src="${esc(l.vid)}" controls playsinline preload="metadata" title="${esc(l.title)}"></video></div>` : "";
+  if(l.type==="video"){
+    body = l.vid
+      ? vidHtml
+      : l.yt
+      ? (navigator.onLine
+        ? `<div class="video-wrap"><iframe src="https://www.youtube.com/embed/${esc(l.yt)}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(l.title)}"></iframe></div>${l.desc?`<p style="color:var(--muted);margin-bottom:1rem">المصدر: ${esc(l.desc)}</p>`:""}`
+        : `<div class="offline-note">📴 <b>الفيديو ده محتاج إنترنت عشان يشتغل.</b><br>الدروس المكتوبة والتمارين شغالة offline عادي — ارجع للدرس ده أول ما تتصل بالنت.</div>`)
+      : `<div class="card" style="text-align:center;padding:3rem"><p>🎬 الفيديو هيترفع قريبًا</p></div>`;
+  } else if(l.type==="article"){
+    body = vidHtml + `<div class="article">${ARTICLES[l.body]||"<p>"+esc(l.text||"المحتوى قريبًا")+"</p>"}</div>`;
+  } else {
+    body = vidHtml + `<div class="card"><p>جرب التمرين ده في محرر الأكواد. الكود الابتدائي هيفتح جاهز.</p>
+      <a class="btn btn-primary" style="margin-top:1rem" href="#/editor/${l.starter||""}">افتح التمرين في المحرر ⚡</a></div>`;
+  }
+  return `<section class="section"><div class="container" style="max-width:860px">
+    <a href="#/course/${cid}" style="color:var(--muted)">→ ${esc(c.title)}</a>
+    <h2 style="margin:.8rem 0 1.5rem">${esc(l.title)}</h2>
+    ${body}
+    <div style="margin-top:1.5rem;display:flex;gap:.8rem;flex-wrap:wrap">
+      ${done
+        ? `<span class="tag tag-beg" style="font-size:1rem;padding:.5rem 1.2rem">✓ خلّصت الدرس ده</span>`
+        : `<button class="btn btn-primary" onclick="completeLesson('${cid}','${lid}')">أكملت الدرس ✓</button>`}
+      <a class="btn btn-ghost" href="#/course/${cid}">ارجع للدورة</a>
+    </div>
+  </div></section>`;
+}
+function completeLesson(cid,lid){
+  const u = currentUser(); if(!u) return;
+  const all = DB.get("progress",{});
+  const mine = all[u.email]||{};
+  mine[cid] = mine[cid]||[];
+  if(!mine[cid].includes(lid)) mine[cid].push(lid);
+  all[u.email]=mine; DB.set("progress",all);
+  const p = courseProgress(u.email,cid);
+  toast(p===100 ? "🎉 خلّصت الدورة كلها! شهادتك مستنياك" : "برافو! الدرس اتسجل ✓");
+  render();
+}
+
+/* ================= Code editor ================= */
+let edCode = null, edTab = "html";
+function vEditor(starter){
+  edCode = Object.assign({}, ED_DEFAULT, STARTERS[starter]||{});
+  edTab = "html";
+  return `<section class="section"><div class="container" style="max-width:1200px">
+    <h2>محرر الأكواد ⚡</h2>
+    <p class="sub">اكتب الكود ودوس "تشغيل" — النتيجة بتظهر على طول.</p>
+    <div class="editor-bar">
+      <button class="ed-tab on" data-t="html" onclick="switchTab('html')">HTML</button>
+      <button class="ed-tab" data-t="css" onclick="switchTab('css')">CSS</button>
+      <button class="ed-tab" data-t="js" onclick="switchTab('js')">JavaScript</button>
+      <button class="btn btn-primary btn-sm" style="margin-inline-start:auto" onclick="runCode()">تشغيل ▶</button>
+    </div>
+    <div class="editor-grid">
+      <div><textarea id="ed-src" spellcheck="false" oninput="edCode[edTab]=this.value"></textarea>
+      <div class="console-out" id="ed-console">// نتائج console.log بتظهر هنا</div></div>
+      <div><iframe class="preview-frame" id="ed-frame" title="معاينة الكود" sandbox="allow-scripts"></iframe></div>
+    </div>
+  </div></section>`;
+}
+function switchTab(t){
+  const ta = $("#ed-src"); if(ta) edCode[edTab] = ta.value;
+  edTab = t;
+  document.querySelectorAll(".ed-tab").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  if(ta) ta.value = edCode[t]||"";
+}
+function runCode(){
+  const ta = $("#ed-src"); if(ta) edCode[edTab]=ta.value;
+  const frame = $("#ed-frame"), out = $("#ed-console");
+  const doc = `<!DOCTYPE html><html><head><style>${edCode.css||""}</style></head><body>${edCode.html||""}
+<script>(function(){const send=(a)=>parent.postMessage({kodawyLog:a},"*");
+const cl=console.log;console.log=function(){send([].join.call(arguments," "));cl.apply(console,arguments)};
+window.onerror=(m)=>send("خطأ: "+m);try{${edCode.js||""}}catch(e){send("خطأ: "+e.message)}})();<\/script></body></html>`;
+  frame.srcdoc = doc;
+  if(out) out.textContent = "// شغّال...";
+  window._edLogs = [];
+}
+window.addEventListener("message", e=>{
+  if(e.data && e.data.kodawyLog){
+    const out = $("#ed-console"); if(!out) return;
+    window._edLogs = window._edLogs||[];
+    window._edLogs.push(String(e.data.kodawyLog));
+    out.textContent = window._edLogs.join("\n");
+  }
+});
+function afterEditor(){ const ta=$("#ed-src"); if(ta) ta.value = edCode.html||""; runCode(); }
+
+/* ================= Auth ================= */
+function vLogin(){
+  return `<div class="container"><div class="auth-box">
+    <div class="brand" style="justify-content:center;margin-bottom:1rem">${BRAND}</div>
+    <h2>أهلاً بعودتك</h2><p class="sub">سجل دخولك وكمّل تعلمك</p>
+    <label>البريد الإلكتروني</label><input id="li-email" type="email" placeholder="you@email.com" dir="ltr">
+    <label>كلمة السر</label><input id="li-pass" type="password" placeholder="••••••••" dir="ltr">
+    <button class="btn btn-primary" style="width:100%;margin-top:1.4rem" onclick="doLogin()">تسجيل الدخول</button>
+    <p style="text-align:center;margin-top:1rem;color:var(--muted)">لسه جديد؟ <a href="#/signup" style="color:var(--cyan);font-weight:700">اعمل حساب</a></p>
+    <div class="demo-hint">حساب للتجربة:<br>مستخدم: <b>demo@kodawy.com</b> / <b>demo123</b></div>
+  </div></div>`;
+}
+function doLogin(){
+  const email = $("#li-email").value.trim().toLowerCase(), pass = $("#li-pass").value;
+  const u = DB.get("users",[]).find(x=>x.email===email && x.pass===btoa(pass));
+  if(!u){ toast("بيانات غلط — جرب تاني"); return; }
+  DB.set("session",{email:u.email}); toast("أهلاً يا "+u.name+" 👋"); go("#/dashboard");
+}
+function vSignup(){
+  return `<div class="container"><div class="auth-box">
+    <div class="brand" style="justify-content:center;margin-bottom:1rem">${BRAND}</div>
+    <h2>اعمل حسابك المجاني</h2><p class="sub">دقيقة واحدة وتبدأ تتعلم</p>
+    <label>الاسم</label><input id="su-name" placeholder="اسمك الكامل">
+    <label>البريد الإلكتروني</label><input id="su-email" type="email" placeholder="you@email.com" dir="ltr">
+    <label>كلمة السر</label><input id="su-pass" type="password" placeholder="٦ حروف على الأقل" dir="ltr">
+    <button class="btn btn-primary" style="width:100%;margin-top:1.4rem" onclick="doSignup()">إنشاء الحساب</button>
+    <p style="text-align:center;margin-top:1rem;color:var(--muted)">عندك حساب؟ <a href="#/login" style="color:var(--cyan);font-weight:700">سجل دخولك</a></p>
+  </div></div>`;
+}
+function doSignup(){
+  const name=$("#su-name").value.trim(), email=$("#su-email").value.trim().toLowerCase(), pass=$("#su-pass").value;
+  if(name.length<2){ toast("اكتب اسمك"); return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("اكتب بريد إلكتروني صحيح"); return; }
+  if(pass.length<6){ toast("كلمة السر لازم ٦ حروف على الأقل"); return; }
+  const users = DB.get("users",[]);
+  if(users.find(x=>x.email===email)){ toast("الإيميل ده مسجل قبل كده — سجل دخولك"); return; }
+  users.push({name, email, pass:btoa(pass), role:"student", joined:new Date().toISOString().slice(0,10)});
+  DB.set("users",users); DB.set("session",{email});
+  toast("اتفضل يا "+name+" 🎉"); go("#/dashboard");
+}
+</script>
+<script>
+"use strict";
+/* ================= Student dashboard ================= */
+function vDashboard(){
+  const u = currentUser();
+  const courses = DB.get("courses",[]);
+  const started = courses.filter(c=>courseProgress(u.email,c.id)>0);
+  const certs = courses.filter(c=>courseProgress(u.email,c.id)===100);
+  return `<section class="section"><div class="container">
+    <div class="dash-head">
+      <div class="avatar">${esc(u.name.trim()[0]||"؟")}</div>
+      <div><h2 style="margin:0">أهلاً يا ${esc(u.name)} 👋</h2><p style="color:var(--muted)">${u.role==="admin"?"مدير المنصة":"مستخدم"} — عضو منذ ${esc(u.joined)}</p></div>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:2.5rem">
+      <div class="card"><h3 style="font-size:2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">${started.length}</h3><p>دورات بدأتها</p></div>
+      <div class="card"><h3 style="font-size:2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">${certs.length}</h3><p>شهادات إتمام</p></div>
+      <div class="card"><h3 style="font-size:2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">${Object.values(progressOf(u.email)).flat().length}</h3><p>درس خلّصته</p></div>
+    </div>
+    <h3 style="margin-bottom:1rem">دوراتك</h3>
+    <div class="grid grid-2">${courses.map(c=>{
+      const p = courseProgress(u.email,c.id);
+      return `<div class="card course-card">
+        <div class="course-top"><div class="course-badge" style="background:${c.color}">${esc(c.badge)}</div>
+        <div><h3>${esc(c.title)}</h3><span class="tag ${levelTag(c.level)}">${esc(c.level)}</span></div></div>
+        <div><div class="course-meta" style="margin-bottom:.3rem"><span>${p}٪</span></div><div class="progress"><i style="width:${p}%"></i></div></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <a class="btn btn-primary btn-sm" href="#/course/${c.id}">${p===0?"ابدأ":p===100?"راجع الدورة":"كمّل"}</a>
+          ${p===100?`<a class="btn btn-ghost btn-sm" href="#/certificate/${c.id}">🏆 الشهادة</a>`:""}
+        </div>
+      </div>`;}).join("")}</div>
+  </div></section>`;
+}
+/* ================= Certificate ================= */
+function vCertificate(cid){
+  const u = currentUser();
+  const c = DB.get("courses",[]).find(x=>x.id===cid);
+  if(!c) return `<div class="empty">الدورة مش موجودة.</div>`;
+  if(courseProgress(u.email,cid)!==100) return `<div class="empty">لسه ما خلّصتش كل دروس الدورة. <a href="#/course/${cid}">كمّل من هنا</a></div>`;
+  const serial = "KDW-"+btoa(u.email+cid).replace(/[^A-Z0-9]/gi,"").slice(0,8).toUpperCase();
+  const today = new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
+  return `<section class="section"><div class="container">
+    <div class="cert">
+      <div class="seal">🏆</div>
+      <div class="brand" style="justify-content:center">${BRAND}</div>
+      <h2>شهادة إتمام دورة</h2>
+      <p>يشهد فريق كوداوي بأن</p>
+      <div class="name">${esc(u.name)}</div>
+      <p>أتمّ بنجاح كل دروس دورة</p>
+      <h2 style="color:var(--cyan)">${esc(c.title)}</h2>
+      <p>بتاريخ ${today}</p>
+      <div class="cert-id">رقم الشهادة: ${serial}</div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem" class="no-print">
+      <button class="btn btn-primary" onclick="window.print()">اطبع أو احفظ PDF 🖨️</button>
+      <a class="btn btn-ghost" href="#/dashboard">ارجع للوحتي</a>
+    </div>
+  </div></section>`;
+}
+/* ================= Admin ================= */
+let adminTab = "lessons";
+function vAdmin(){
+  const u = currentUser();
+  if(u.role!=="admin") return `<div class="empty">الصفحة دي للمدير بس.</div>`;
+  const tabs = [["lessons","إضافة درس"],["course","إضافة دورة"],["project","إضافة مشروع"],["students","تقدم المستخدمين"]];
+  let body = "";
+  if(adminTab==="lessons"){
+    const courses = DB.get("courses",[]);
+    body = `<div class="form-card">
+      <h3>درس جديد</h3>
+      <label>الدورة</label><select id="al-course">${courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>
+      <label>عنوان الدرس</label><input id="al-title" placeholder="مثال: المتغيرات في JavaScript">
+      <label>نوع الدرس</label><select id="al-type"><option value="video">فيديو</option><option value="article">شرح مكتوب</option><option value="practice">تمرين عملي</option></select>
+      <label>لينك يوتيوب (للفيديو)</label><input id="al-yt" placeholder="https://www.youtube.com/watch?v=..." dir="ltr">
+      <label>المدة</label><input id="al-dur" placeholder="١٠ دقائق">
+      <label>نص الشرح (للشرح المكتوب)</label><textarea id="al-text" rows="4" placeholder="اكتب الشرح هنا..."></textarea>
+      <button class="btn btn-primary" style="margin-top:1.2rem" onclick="addLesson()">أضف الدرس</button>
+    </div>`;
+  } else if(adminTab==="course"){
+    body = `<div class="form-card">
+      <h3>دورة جديدة</h3>
+      <label>اسم الدورة</label><input id="ac-title" placeholder="مثال: React للمحترفين">
+      <label>وصف قصير</label><textarea id="ac-desc" rows="3" placeholder="الدورة بتغطي إيه؟"></textarea>
+      <label>المستوى</label><select id="ac-level"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select>
+      <button class="btn btn-primary" style="margin-top:1.2rem" onclick="addCourse()">أضف الدورة</button>
+    </div>`;
+  } else if(adminTab==="project"){
+    const courses = DB.get("courses",[]);
+    body = `<div class="form-card">
+      <h3>مشروع جديد</h3>
+      <label>الدورة التابع لها</label><select id="ap-course">${courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>
+      <label>اسم المشروع</label><input id="ap-title" placeholder="مثال: موقع مطعم">
+      <label>وصف المشروع</label><textarea id="ap-desc" rows="3"></textarea>
+      <button class="btn btn-primary" style="margin-top:1.2rem" onclick="addProject()">أضف المشروع</button>
+    </div>`;
+  } else {
+    const users = DB.get("users",[]).filter(x=>x.role==="student");
+    const courses = DB.get("courses",[]);
+    body = users.length ? `<table class="tbl"><tr><th>المستخدم</th>${courses.map(c=>`<th>${esc(c.title)}</th>`).join("")}</tr>
+      ${users.map(s=>`<tr><td><b>${esc(s.name)}</b><br><small style="color:var(--muted)" dir="ltr">${esc(s.email)}</small></td>
+      ${courses.map(c=>{const p=courseProgress(s.email,c.id);return `<td><div class="progress" style="margin-bottom:.3rem"><i style="width:${p}%"></i></div><small>${p}٪${p===100?" 🏆":""}</small></td>`;}).join("")}</tr>`).join("")}</table>`
+      : `<div class="empty">لسه مفيش مستخدمين مسجلين.</div>`;
+  }
+  return `<section class="section"><div class="container">
+    <h2>لوحة تحكم المدير 🛠️</h2><p class="sub">أضف محتوى جديد وتابع تقدم المستخدمين.</p>
+    <div class="admin-tabs">${tabs.map(t=>`<button class="admin-tab ${adminTab===t[0]?"on":""}" onclick="adminTab='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
+    ${body}
+  </div></section>`;
+}
+function addLesson(){
+  const cId=$("#al-course").value, title=$("#al-title").value.trim(), type=$("#al-type").value;
+  const ytRaw=$("#al-yt").value.trim(), dur=$("#al-dur").value.trim(), text=$("#al-text").value.trim();
+  if(!title){ toast("اكتب عنوان الدرس"); return; }
+  let yt = "";
+  if(type==="video" && ytRaw){ const m = ytRaw.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/); yt = m ? m[1] : ytRaw; }
+  const courses = DB.get("courses",[]);
+  const c = courses.find(x=>x.id===cId); if(!c) return;
+  c.lessons.push({id:"l"+Date.now(), title, type, dur, yt, text});
+  DB.set("courses",courses); toast("اتضاف الدرس ✓"); render();
+}
+function addCourse(){
+  const title=$("#ac-title").value.trim(), desc=$("#ac-desc").value.trim(), level=$("#ac-level").value;
+  if(!title){ toast("اكتب اسم الدورة"); return; }
+  const courses = DB.get("courses",[]);
+  const colors=["#a78bfa","#34d399","#fb7185","#fbbf24"];
+  courses.push({id:"c"+Date.now(), title, desc:desc||"دورة جديدة على كوداوي.", level, color:colors[courses.length%colors.length], badge:title.trim()[0], lessons:[]});
+  DB.set("courses",courses); toast("اتضافت الدورة ✓"); render();
+}
+function addProject(){
+  const course=$("#ap-course").value, title=$("#ap-title").value.trim(), desc=$("#ap-desc").value.trim();
+  if(!title){ toast("اكتب اسم المشروع"); return; }
+  const projects = DB.get("projects",[]);
+  projects.push({id:"pr"+Date.now(), title, desc, course});
+  DB.set("projects",projects); toast("اتضاف المشروع ✓"); render();
+}
+/* ================= Router ================= */
+function render(){
+  renderNav();
+  const h = (location.hash||"#/").slice(2);
+  const parts = h.split("/");
+  const app = $("#app");
+  const u = currentUser();
+  let html, after = null;
+  if(h==="") html = vLanding();
+  else if(parts[0]==="courses") html = vCourses();
+  else if(parts[0]==="course") html = vCourse(parts[1]);
+  else if(parts[0]==="lesson") html = u ? vLesson(parts[1],parts[2]) : vLogin();
+  else if(parts[0]==="editor"){ html = vEditor(parts[1]); after = afterEditor; }
+  else if(parts[0]==="dashboard") html = u ? vDashboard() : vLogin();
+  else if(parts[0]==="admin") html = u ? vAdmin() : vLogin();
+  else if(parts[0]==="certificate") html = u ? vCertificate(parts[1]) : vLogin();
+  else if(parts[0]==="login") html = u ? vDashboard() : vLogin();
+  else if(parts[0]==="signup") html = u ? vDashboard() : vSignup();
+  else html = `<div class="empty">الصفحة مش موجودة. <a href="#/">ارجع للرئيسية</a></div>`;
+  app.innerHTML = html;
+  if(after) after();
+  window.scrollTo(0,0);
+}
+/* ================= PWA & offline ================= */
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; const b=document.getElementById("install-btn"); if(b) b.style.display="inline-block"; });
+function installApp(){ if(!deferredInstall) return; deferredInstall.prompt(); deferredInstall.userChoice.finally(()=>{ deferredInstall=null; const b=document.getElementById("install-btn"); if(b) b.style.display="none"; }); }
+function syncOffline(){ document.body.classList.toggle("offline", !navigator.onLine); }
+window.addEventListener("online", ()=>{ syncOffline(); render(); });
+window.addEventListener("offline", ()=>{ syncOffline(); render(); });
+syncOffline();
+if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
