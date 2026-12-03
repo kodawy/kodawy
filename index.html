@@ -156,6 +156,21 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .foot-line{height:1px;max-width:22rem;margin:0 auto 1rem;background:linear-gradient(90deg,transparent,var(--line),transparent)}
 .foot-copy{font-size:.85rem}
 .foot-ver{display:inline-block;margin-top:.7rem;padding:.2rem .9rem;border:1px solid var(--line);border-radius:999px;font-size:.78rem;color:var(--muted);background:var(--card)}
+.st-wrap{max-width:560px;margin:1.5rem auto;padding:0 1rem}
+.st-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st-k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.st-k .l{color:var(--muted);font-size:.8rem}.st-k .n{font-size:1.9rem;font-weight:900;line-height:1.3}.st-k.w{grid-column:span 2;display:flex;align-items:center;justify-content:space-between}
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}.st-card h3{font-size:.98rem;font-weight:800;margin-bottom:10px}
+.st-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.85rem}.st-row:last-child{border:0}.st-row small{color:var(--muted)}
+.st-chips{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.st-chip{padding:5px 14px;border-radius:999px;border:1px solid var(--line);font-size:.82rem;color:var(--muted);background:var(--card);cursor:pointer;font-family:inherit}
+.st-chip.on{background:linear-gradient(120deg,#7c5cff,#22d3ee);color:#fff;border-color:transparent;font-weight:700}
+.st-num{display:inline-block;background:rgba(124,92,255,.2);color:#b6a5ff;font-weight:800;font-size:.72rem;padding:1px 8px;border-radius:999px;margin-left:6px}
+.st-bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.8rem;color:var(--muted)}.st-bar .t{flex:1;height:9px;border-radius:6px;background:var(--card2);overflow:hidden;direction:ltr}.st-bar .f{height:100%;background:linear-gradient(90deg,#7c5cff,#22d3ee);border-radius:6px}
+.st-tag{padding:1px 8px;border-radius:999px;font-size:.7rem;font-weight:700;margin-left:6px}
+.st-in{width:100%;padding:.6rem .9rem;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit;margin-bottom:10px}
+.st-btn{background:none;border:1px solid var(--line);color:var(--cyan);border-radius:999px;padding:4px 12px;font-family:inherit;font-size:.78rem;cursor:pointer;margin-inline-start:6px}
+.rate-box{margin:1.6rem auto 0;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem}.rate-stars{font-size:2rem;direction:ltr;cursor:pointer;color:var(--muted);letter-spacing:4px}.rate-stars span.on{color:var(--amber)}
+.priv{font-size:.78rem;color:var(--muted);margin-top:.9rem;text-align:center;line-height:1.7}
+.is-app .not-app,.is-app .foot-dl{display:none}
 .toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%);background:var(--card2);border:1px solid var(--violet);padding:.8rem 1.6rem;border-radius:14px;z-index:99;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:pop .2s}
 @keyframes pop{from{transform:translateX(50%) translateY(10px);opacity:0}}
 .empty{text-align:center;color:var(--muted);padding:3rem 1rem}
@@ -203,7 +218,7 @@ body.offline #offline-bar{display:block}
   </div>
   <div class="foot-line"></div>
   <p class="foot-copy">Kodawy © 2026 — تطوير <b>كريم أحمد Kareem Ahmad</b></p>
-  <span class="foot-ver">الإصدار الأول · Kodawy v1.0</span>
+  <a class="foot-wa foot-dl" style="display:inline-block;margin-top:.8rem;background:none;border:1px solid var(--line);color:var(--cyan)" href="#/app">📲 حمّل التطبيق</a><br><span class="foot-ver">الإصدار الأول · Kodawy v1.0</span>
 </div></footer>
 <script>
 "use strict";
@@ -626,7 +641,7 @@ function completeLesson(cid,lid){
   if(!mine[cid].includes(lid)) mine[cid].push(lid);
   all[u.email]=mine; DB.set("progress",all);
   const p = courseProgress(u.email,cid);
-  if(p===100){ const comp=DB.get("completions",{}); comp[u.email]=comp[u.email]||{}; if(!comp[u.email][cid]) comp[u.email][cid]=new Date().toISOString().slice(0,10); DB.set("completions",comp); }
+  if(p===100){ const comp=DB.get("completions",{}); comp[u.email]=comp[u.email]||{}; if(!comp[u.email][cid]){ comp[u.email][cid]=new Date().toISOString().slice(0,10); DB.set("completions",comp); trackCert(u,cid); } else DB.set("completions",comp); }
   toast(p===100 ? "🎉 خلّصت الدورة كلها! شهادتك مستنياك" : "برافو! الدرس اتسجل ✓");
   render();
 }
@@ -740,7 +755,8 @@ function vSignup(){
     <label>الاسم</label><input id="su-name" placeholder="اسمك الكامل">
     <label>البريد الإلكتروني</label><input id="su-email" type="email" placeholder="you@email.com" dir="ltr">
     <label>كلمة السر</label><input id="su-pass" type="password" placeholder="٦ حروف على الأقل" dir="ltr">
-    <button class="btn btn-primary" style="width:100%;margin-top:1.4rem" onclick="doSignup()">إنشاء الحساب</button>
+    <p class="priv" style="text-align:right">🔒 بياناتك (الاسم والبريد) بتتسجل عند صاحب المنصة عشان الشهادات والمتابعة، ومش بتتشارك مع أي حد.</p>
+    <button class="btn btn-primary" style="width:100%;margin-top:.8rem" onclick="doSignup()">إنشاء الحساب</button>
     <p style="text-align:center;margin-top:1rem;color:var(--muted)">عندك حساب؟ <a href="#/login" style="color:var(--cyan);font-weight:700">سجل دخولك</a></p>
   </div></div>`;
 }
@@ -752,8 +768,122 @@ function doSignup(){
   const users = DB.get("users",[]);
   if(users.find(x=>x.email===email)){ toast("الإيميل ده مسجل قبل كده — سجل دخولك"); return; }
   users.push({name, email, pass:btoa(pass), role:"student", joined:new Date().toISOString().slice(0,10)});
-  DB.set("users",users); DB.set("session",{email});
+  DB.set("users",users); DB.set("session",{email}); track("reg",{name:name,email:email});
   toast("اتفضل يا "+name+" 🎉"); go("#/dashboard");
+}
+</script>
+<script>
+"use strict";
+/* ================= Stats (admin analytics collector + dashboard) ================= */
+const STATS_URL="https://script.google.com/macros/s/AKfycbz-2-TUW2V0EFatXK3M5h_m6_07FbLYp8IdsRHyFTlca_3OEjoZ57_BtJ9DOm6BzZlB/exec";
+function devId(){ let d=localStorage.getItem("kodawy_dev"); if(!d){ d=Math.random().toString(36).slice(2,10)+Date.now().toString(36); localStorage.setItem("kodawy_dev",d); } return d; }
+function track(t,extra){
+  try{
+    if(!STATS_URL||location.protocol!=="https:") return;
+    const body=JSON.stringify(Object.assign({t:t,dev:devId()},extra||{}));
+    fetch(STATS_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:body}).catch(()=>{});
+  }catch(e){}
+}
+(function(){
+  try{
+    const day=new Date().toISOString().slice(0,10);
+    if(location.hash.indexOf("#/stats")!==0 && localStorage.getItem("kodawy_vday")!==day){ localStorage.setItem("kodawy_vday",day); track("visit"); }
+    const app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||(document.referrer||"").indexOf("android-app://")===0;
+    if(app){ document.documentElement.classList.add("is-app"); if(!sessionStorage.getItem("kodawy_open")){ sessionStorage.setItem("kodawy_open","1"); track("app_open",{info:"app"}); } }
+  }catch(e){}
+})();
+function downloadApp(){ track("apk_download",{info:"Kodawy.apk"}); setTimeout(()=>{ location.href="Kodawy.apk"; },350); }
+function vApp(){
+  return `<div class="container"><div class="auth-box" style="text-align:center">
+    <div class="brand" style="justify-content:center;margin-bottom:1rem">${BRAND}</div>
+    <h2>📲 حمّل تطبيق كوداوي</h2><p class="sub">تطبيق أندرويد، كل الدورات في جيبك وبيشتغل بسرعة.</p>
+    <button class="btn btn-primary" style="width:100%" onclick="downloadApp()">حمّل التطبيق (Android) ⬇️</button>
+    <p class="priv">بعد التحميل افتح الملف وثبّته. لو ظهرت رسالة أمان، اسمح بالتثبيت من المتصفح.</p>
+  </div></div>`;
+}
+function rateGet(){ return DB.get("rated",{}); }
+function rateBox(cid){
+  const u=currentUser(); if(!u) return "";
+  const done=(rateGet()[u.email]||{})[cid];
+  if(done) return `<div class="rate-box"><b>شكرًا على تقييمك ${"⭐".repeat(done)}</b></div>`;
+  return `<div class="rate-box" id="rate-box"><b>إيه رأيك في الكورس؟</b><div class="rate-stars" id="rate-stars">${[1,2,3,4,5].map(i=>`<span data-v="${i}" onclick="rateStar(${i})">★</span>`).join("")}</div>
+  <input class="st-in" id="rate-cm" placeholder="تعليق اختياري" maxlength="200" style="margin-top:.6rem">
+  <button class="btn btn-primary btn-sm" onclick="rateSend('${cid}')">ابعت التقييم</button></div>`;
+}
+let RATE_V=0;
+function rateStar(v){ RATE_V=v; document.querySelectorAll("#rate-stars span").forEach(s=>s.classList.toggle("on",+s.dataset.v<=v)); }
+function rateSend(cid){
+  const u=currentUser(); if(!u||!RATE_V){ toast("اختار عدد النجوم الأول"); return; }
+  const c=DB.get("courses",[]).find(x=>x.id===cid);
+  track("rate",{course:c?c.title:cid,stars:RATE_V,comment:(document.getElementById("rate-cm").value||"").trim(),name:u.name});
+  const r=rateGet(); r[u.email]=r[u.email]||{}; r[u.email][cid]=RATE_V; DB.set("rated",r);
+  toast("شكرًا على تقييمك ⭐"); document.getElementById("rate-box").outerHTML=rateBox(cid);
+}
+function trackCert(u,cid){
+  const c=DB.get("courses",[]).find(x=>x.id===cid); if(!c) return;
+  track("cert",{name:u.name,email:u.email,course:c.title,serial:certSerial(u.email,cid)});
+}
+/* ---- dashboard (admin-only; password = dashboard key, checked by the collector) ---- */
+let ST={days:30,data:null,err:"",loading:false,q:""};
+const ST_TYPES={reg:["تسجيل","#b6a5ff"],cert:["إكمال","#34d399"],rate:["تقييم","#fbbf24"],apk_download:["تحميل","#22d3ee"],app_open:["فتح تطبيق","#b6a5ff"]};
+function stKey(){ return localStorage.getItem("kodawy_statskey")||""; }
+function stLogin(){ const v=(document.getElementById("st-key").value||"").trim(); if(!v) return; localStorage.setItem("kodawy_statskey",v); stLoad(); }
+function stLogout(){ localStorage.removeItem("kodawy_statskey"); ST.data=null; render(); }
+async function stLoad(d){
+  if(d!==undefined) ST.days=d;
+  ST.loading=true; ST.err=""; render();
+  try{
+    const r=await fetch(STATS_URL+"?action=stats&days="+ST.days+"&key="+encodeURIComponent(stKey()));
+    const j=await r.json();
+    if(!j.ok){ if(j.error==="locked"){ ST.err="محاولات كتير غلط. اللوحة اتقفلت 30 دقيقة، جرّب بعدها."; } else if(j.error==="busy"){ ST.err="السيرفر مشغول، جرّب تاني."; } else { ST.err="المفتاح غلط"; localStorage.removeItem("kodawy_statskey"); } ST.data=null; } else ST.data=j;
+  }catch(e){ ST.err="مش قادر أوصل للسيرفر، جرّب تاني"; }
+  ST.loading=false; render();
+}
+function stAgo(t){ const m=String(t).match(/(\d+)-(\d+)-(\d+) (\d+):(\d+)/); if(!m) return t; const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Cairo"})); const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]); const mins=Math.max(0,Math.round((now-d)/60000)); if(mins<2) return "دلوقتي"; if(mins<60) return "من "+mins+" دقيقة"; if(mins<1440) return "من "+Math.floor(mins/60)+" ساعة"; return t.slice(0,10); }
+function stCsv(kind){
+  const d=ST.data; if(!d) return; const rows=kind==="reg"?[["#","time","name","email"]].concat(d.regs.map(x=>[x.n,x.t,x.name,x.email])):[["time","name","email","course","serial"]].concat(d.certs.map(x=>[x.t,x.name,x.email,x.course,x.serial]));
+  const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a"); a.download="kodawy-"+kind+".csv"; a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv); a.click();
+}
+function stSearch(v){ ST.q=v; const d=ST.data; if(!d) return; const q=v.trim().toLowerCase(); const list=d.regs.filter(x=>!q||x.name.toLowerCase().includes(q)||x.email.includes(q)); document.getElementById("st-regs").innerHTML=stRegRows(list); }
+function stRegRows(list){ return list.length?list.slice(0,100).map(x=>`<div class="st-row"><span><span class="st-num">#${x.n}</span> ${esc(x.name)}<br><small dir="ltr">${esc(x.email)}</small></span><small>${esc(x.t)}</small></div>`).join(""):`<p style="color:var(--muted);font-size:.85rem">لسه مفيش تسجيلات.</p>`; }
+function vStats(){
+  if(!STATS_URL) return `<div class="empty">اللوحة لسه متفعلتش.</div>`;
+  if(!stKey()||!ST.data){
+    if(stKey()&&!ST.data&&!ST.loading&&!ST.err) setTimeout(()=>stLoad(),0);
+    return `<div class="container"><div class="auth-box"><h2>🔒 لوحة المدير</h2><p class="sub">${ST.loading?"بحمّل الأرقام...":"ادخل مفتاح اللوحة"}</p>
+      ${ST.err?`<p style="color:#f87171;text-align:center;margin-bottom:.6rem">${esc(ST.err)}</p>`:""}
+      <input class="st-in" id="st-key" type="password" dir="ltr" placeholder="مفتاح اللوحة" onkeydown="if(event.key==='Enter')stLogin()">
+      <button class="btn btn-primary" style="width:100%" onclick="stLogin()">دخول</button></div></div>`;
+  }
+  const d=ST.data,k=d.kpi,mx=Math.max(1,...d.series.map(x=>x.v)),W=330,H=110;
+  const pts=d.series.map((x,i)=>[Math.round(i*W/Math.max(1,d.series.length-1)),Math.round(H-8-(x.v/mx)*(H-24))]);
+  const line=pts.map((p,i)=>(i?"L":"M")+p[0]+","+p[1]).join(" ");
+  const dm=Math.max(1,...d.dist);
+  const chips=[[1,"النهارده"],[7,"٧ أيام"],[30,"٣٠ يوم"],[0,"الكل"]].map(c=>`<button class="st-chip ${ST.days===c[0]?"on":""}" onclick="stLoad(${c[0]})">${c[1]}</button>`).join("");
+  const stars=n=>"★".repeat(Math.round(n))+"☆".repeat(5-Math.round(n));
+  return `<div class="st-wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>إحصائيات كوداوي 📊</h2><span><button class="st-btn" onclick="stLoad()">تحديث ↻</button><button class="st-btn" onclick="stLogout()">خروج</button></span></div>
+  <p class="sub" style="margin:.2rem 0 .9rem">الزيارات مجهولة. التسجيلات والشهادات بالاسم والإيميل اللي المستخدم كتبه.</p>
+  <div class="st-chips">${chips}</div>
+  <div class="st-kpis">
+   <div class="st-k"><div class="l">👀 زيارات</div><div class="n">${k.visits}</div></div>
+   <div class="st-k"><div class="l">📝 إجمالي التسجيلات</div><div class="n">${d.totalRegs}</div><small style="color:var(--green)">${k.regs} في الفترة</small></div>
+   <div class="st-k"><div class="l">📲 تحميلات التطبيق</div><div class="n">${k.downloads}</div></div>
+   <div class="st-k"><div class="l">🚀 فتح التطبيق</div><div class="n">${k.opens}</div></div>
+   <div class="st-k"><div class="l">🏆 كورسات مكتملة</div><div class="n">${k.certs}</div></div>
+   <div class="st-k"><div class="l">⭐ تقييمات</div><div class="n">${k.rates}</div></div>
+   <div class="st-k w"><div><div class="l">متوسط التقييم</div><div class="n">${d.avg||"-"} <span style="font-size:1rem;color:var(--muted)">/ 5</span></div></div><div style="color:var(--amber);font-size:1.1rem;letter-spacing:2px;direction:ltr">${stars(d.avg)}</div></div>
+  </div>
+  <div class="st-card"><h3>الزيارات يوم بيوم</h3><svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="stg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7c5cff" stop-opacity=".5"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></linearGradient></defs><path d="${line} L${W},${H} L0,${H}Z" fill="url(#stg)"/><path d="${line}" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+  <div class="st-card"><h3>توزيع التقييمات</h3>${[4,3,2,1,0].map(i=>`<div class="st-bar"><span style="width:52px;direction:ltr;color:var(--amber)">${"★".repeat(i+1)}</span><div class="t"><div class="f" style="width:${Math.round(d.dist[i]/dm*100)}%"></div></div><span style="width:26px;color:var(--text);font-weight:700">${d.dist[i]}</span></div>`).join("")}</div>
+  <div class="st-card"><h3>أكتر كورس مكتمل</h3>${d.top.length?d.top.map(x=>`<div class="st-row"><span>${esc(x.course)}</span><b>${x.n}</b></div>`).join(""):`<p style="color:var(--muted);font-size:.85rem">لسه مفيش.</p>`}</div>
+  <div class="st-card"><h3>آخر الأحداث</h3>${d.recent.length?d.recent.map(x=>{const t=ST_TYPES[x.type]||[x.type,"#93a0c4"];return `<div class="st-row"><span><span class="st-tag" style="background:#ffffff14;color:${t[1]}">${t[0]}</span>${esc(x.info.replace("|"," · ★"))}</span><small>${esc(stAgo(x.t))}</small></div>`}).join(""):`<p style="color:var(--muted);font-size:.85rem">لسه مفيش أحداث.</p>`}</div>
+  <div class="st-card"><h3>📝 سجل التسجيلات <small style="color:var(--muted)">· ${d.totalRegs}</small><button class="st-btn" onclick="stCsv('reg')">تصدير Excel</button></h3>
+   <input class="st-in" placeholder="بحث بالاسم أو الإيميل" oninput="stSearch(this.value)"><div id="st-regs">${stRegRows(d.regs)}</div></div>
+  <div class="st-card"><h3>🏆 سجل الشهادات <small style="color:var(--muted)">· ${d.totalCerts}</small><button class="st-btn" onclick="stCsv('cert')">تصدير Excel</button></h3>${d.certs.length?d.certs.slice(0,100).map(x=>`<div class="st-row"><span>${esc(x.name)}<br><small>${esc(x.course)}</small></span><small dir="ltr" style="text-align:left">${esc(x.serial)}<br>${esc(x.t.slice(0,10))}</small></div>`).join(""):`<p style="color:var(--muted);font-size:.85rem">لسه مفيش شهادات.</p>`}</div>
+  <div class="st-card"><h3>📲 التحميلات</h3><div class="st-row"><span>إجمالي تحميلات التطبيق</span><b>${d.dl.total}</b></div><div class="st-row"><span>آخر 7 أيام</span><b>${d.dl.d7}</b></div><div class="st-row"><span>النهارده</span><b>${d.dl.today}</b></div></div>
+  <p class="priv">الأرقام بتتسجل من لحظة التفعيل. ${d.sheet?`<a href="${esc(d.sheet)}" target="_blank" rel="noopener" style="color:var(--cyan)">افتح الـ Google Sheet</a>`:""}</p></div>`;
 }
 </script>
 <script>
@@ -914,6 +1044,7 @@ function vCertificate(cid){
       <button class="btn btn-ghost" onclick="window.print()">اطبع أو احفظ PDF 🖨️</button>
       <a class="btn btn-ghost" href="#/dashboard">ارجع للوحتي</a>
     </div>
+    ${rateBox(cid)}
   </div></section>`;
 }
 
@@ -1011,6 +1142,8 @@ function render(){
   else if(parts[0]==="owner-setup") html = vOwnerSetup();
   else if(parts[0]==="certificate") html = u ? vCertificate(parts[1]) : vLogin();
   else if(parts[0]==="login") html = u ? vDashboard() : vLogin();
+  else if(parts[0]==="app") html = vApp();
+  else if(parts[0]==="stats") html = vStats();
   else if(parts[0]==="signup") html = u ? vDashboard() : vSignup();
   else html = `<div class="empty">الصفحة مش موجودة. <a href="#/">ارجع للرئيسية</a></div>`;
   app.innerHTML = html;
