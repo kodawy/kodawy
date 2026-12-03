@@ -147,7 +147,15 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .cert p{color:var(--muted)}
 .cert .cert-id{margin-top:1.4rem;font-size:.8rem;color:var(--muted);font-family:monospace}
 /* ===== Misc ===== */
-.footer{border-top:1px solid var(--line);padding:2.5rem 0;margin-top:3rem;color:var(--muted);text-align:center}
+.footer{border-top:1px solid var(--line);padding:2.5rem 0 6rem;margin-top:3rem;color:var(--muted);text-align:center}
+.foot-tag{max-width:34rem;margin:0 auto;line-height:1.8}
+.foot-contact{margin:1.2rem 0 1.4rem;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.foot-wa{display:inline-block;background:linear-gradient(120deg,#7c5cff,#22d3ee);color:#fff;font-weight:700;padding:.6rem 1.4rem;border-radius:999px;font-size:.95rem}
+.foot-nums{display:flex;gap:.6rem;align-items:center;font-size:.9rem}
+.foot-nums a{color:var(--cyan)}
+.foot-line{height:1px;max-width:22rem;margin:0 auto 1rem;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.foot-copy{font-size:.85rem}
+.foot-ver{display:inline-block;margin-top:.7rem;padding:.2rem .9rem;border:1px solid var(--line);border-radius:999px;font-size:.78rem;color:var(--muted);background:var(--card)}
 .toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%);background:var(--card2);border:1px solid var(--violet);padding:.8rem 1.6rem;border-radius:14px;z-index:99;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:pop .2s}
 @keyframes pop{from{transform:translateX(50%) translateY(10px);opacity:0}}
 .empty{text-align:center;color:var(--muted);padding:3rem 1rem}
@@ -188,8 +196,14 @@ body.offline #offline-bar{display:block}
 <main id="app"></main>
 <footer class="footer"><div class="container">
   <div class="brand" style="justify-content:center;margin-bottom:.6rem" id="foot-brand"></div>
-  <p>اتعلم البرمجة خطوة بخطوة — دروس فيديو، شرح مكتوب، وتجربة كود حية.</p>
-  <p style="margin-top:.5rem;font-size:.85rem">Kodawy © 2026 — تطوير <b>كريم أحمد Kareem Ahmad</b> — <a href="tel:+201093370905" dir="ltr" style="color:var(--cyan)">+20 109 337 0905</a> · <a href="tel:+201288891323" dir="ltr" style="color:var(--cyan)">+20 128 889 1323</a> — نسخة تجريبية أولى</p>
+  <p class="foot-tag">اتعلم البرمجة خطوة بخطوة — دروس فيديو، شرح مكتوب، وتجربة كود حية.</p>
+  <div class="foot-contact">
+    <a class="foot-wa" href="https://wa.me/201093370905" target="_blank" rel="noopener">💬 كلّمنا على واتساب</a>
+    <div class="foot-nums"><a href="tel:+201093370905" dir="ltr">+20 109 337 0905</a><span>·</span><a href="tel:+201288891323" dir="ltr">+20 128 889 1323</a></div>
+  </div>
+  <div class="foot-line"></div>
+  <p class="foot-copy">Kodawy © 2026 — تطوير <b>كريم أحمد Kareem Ahmad</b></p>
+  <span class="foot-ver">الإصدار الأول · Kodawy v1.0</span>
 </div></footer>
 <script>
 "use strict";
