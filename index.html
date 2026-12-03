@@ -612,6 +612,7 @@ function completeLesson(cid,lid){
   if(!mine[cid].includes(lid)) mine[cid].push(lid);
   all[u.email]=mine; DB.set("progress",all);
   const p = courseProgress(u.email,cid);
+  if(p===100){ const comp=DB.get("completions",{}); comp[u.email]=comp[u.email]||{}; if(!comp[u.email][cid]) comp[u.email][cid]=new Date().toISOString().slice(0,10); DB.set("completions",comp); }
   toast(p===100 ? "🎉 خلّصت الدورة كلها! شهادتك مستنياك" : "برافو! الدرس اتسجل ✓");
   render();
 }
@@ -852,7 +853,9 @@ function certDrawInto(cv, u, c){
   x.fillText("«"+(ar?c.title:(CERT_EN_TITLES[c.id]||c.title))+"»", W/2, 572);
   drawSeal(x, ar?300:1300, 480, 100);
   const serial=certSerial(u.email,c.id);
-  const today=ar?new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"}):new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  const compDate=((DB.get("completions",{})[u.email]||{})[c.id]);
+  const dObj = compDate ? new Date(compDate+"T12:00:00") : new Date();
+  const today=ar?dObj.toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"}):dObj.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
   if(ar){
     x.textAlign="right"; x.fillStyle="#7a86a8"; x.font=VF(400,20);
     x.fillText("رقم الشهادة: ", W-240, 985); x.fillText("تاريخ الإتمام: ", W-240, 1018);
