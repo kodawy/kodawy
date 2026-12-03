@@ -552,7 +552,7 @@ function vCourse(id){
         <p style="margin-top:.5rem">${esc(c.desc)}</p>
         ${u?`<div style="margin-top:.8rem"><div class="course-meta" style="margin-bottom:.3rem"><span>تقدمك: ${p}٪ (${done.length}/${c.lessons.length})</span></div><div class="progress"><i style="width:${p}%"></i></div></div>`:""}
       </div>
-      ${p===100?`<a class="btn btn-primary" href="#/certificate/${c.id}">🏆 شهادتك جاهزة</a>`:""}
+      ${p===100?`<a class="btn btn-primary" href="#/certificate/${c.id}">🏆 حمّل شهادتك</a>`:""}
     </div>
     <h3 style="margin-bottom:1rem">${c.lessons.some(l=>l.stage)?"المراحل والدروس":"الدروس"}</h3>
     ${lessonGroups(c).map(g=>`
@@ -599,7 +599,7 @@ function vLesson(cid,lid){
       ${done
         ? `<span class="tag tag-beg" style="font-size:1rem;padding:.5rem 1.2rem">✓ خلّصت الدرس ده</span>`
         : `<button class="btn btn-primary" onclick="completeLesson('${cid}','${lid}')">أكملت الدرس ✓</button>`}
-      <button class="btn btn-ghost" style="border-color:var(--violet)" onclick="kodiQuiz('${cid}','${lid}')">🤖 اختبر فهمك مع كودي</button>
+      <button class="btn btn-ghost" style="border-color:var(--violet)" onclick="kodiQuiz('${cid}','${lid}')">🤖 Test your understanding with Kodi</button>
       <a class="btn btn-ghost" href="#/course/${cid}">ارجع للدورة</a>
     </div>
   </div></section>`;
@@ -768,37 +768,138 @@ function vDashboard(){
         <div><div class="course-meta" style="margin-bottom:.3rem"><span>${p}٪</span></div><div class="progress"><i style="width:${p}%"></i></div></div>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
           <a class="btn btn-primary btn-sm" href="#/course/${c.id}">${p===0?"ابدأ":p===100?"راجع الدورة":"كمّل"}</a>
-          ${p===100?`<a class="btn btn-ghost btn-sm" href="#/certificate/${c.id}">🏆 الشهادة</a>`:""}
+          ${p===100?`<a class="btn btn-ghost btn-sm" href="#/certificate/${c.id}">🏆 حمّل شهادتك</a>`:""}
         </div>
       </div>`;}).join("")}</div>
   </div></section>`;
 }
 /* ================= Certificate ================= */
+/* ================= Certificates (v2: official light design, bilingual, seal) ================= */
+const CERT_EN_TITLES = {"html-css":"HTML & CSS Basics","js":"JavaScript from Scratch","python":"Python for Beginners","fundamentals":"Programming Fundamentals","sql":"Databases & SQL","java":"Java: From Zero to Pro"};
+const certIsAr = name => /[\u0600-\u06FF]/.test(name||"");
+function certSerial(email,cid){ return "KDW-"+btoa(unescape(encodeURIComponent(email+cid))).replace(/[^A-Z0-9]/gi,"").slice(0,8).toUpperCase(); }
+function drawSeal(x,cx,cy,r){
+  x.save(); x.translate(cx,cy); x.rotate(-7*Math.PI/180);
+  const g=x.createLinearGradient(-r,-r,r,r); g.addColorStop(0,"#7c5cff"); g.addColorStop(1,"#22d3ee");
+  x.lineWidth=r*0.045; x.strokeStyle=g; x.beginPath(); x.arc(0,0,r,0,7); x.stroke();
+  x.lineWidth=r*0.012; x.strokeStyle="#fbbf24"; x.beginPath(); x.arc(0,0,r*0.945,0,7); x.stroke();
+  x.lineWidth=r*0.02; x.strokeStyle=g; x.beginPath(); x.arc(0,0,r*0.60,0,7); x.stroke();
+  const arcText=(txt,rr,top,color,size)=>{
+    x.fillStyle=color; x.font="800 "+Math.round(size)+"px Vazirmatn, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
+    const step=(Math.PI*0.92)/Math.max(txt.length-1,1);
+    const start= top ? -Math.PI/2 - step*(txt.length-1)/2 : Math.PI/2 + step*(txt.length-1)/2;
+    for(let i=0;i<txt.length;i++){
+      const a = top ? start + i*step : start - i*step;
+      x.save(); x.translate(Math.cos(a)*rr, Math.sin(a)*rr); x.rotate(a + (top? Math.PI/2 : -Math.PI/2)); x.fillText(txt[i],0,0); x.restore();
+    }
+  };
+  arcText("KODAWY PROGRAMMING ACADEMY", r*0.80, true, "#5b21b6", r*0.115);
+  arcText("\u2605 EST. 2026 \u2605 CAIRO, EGYPT \u2605", r*0.80, false, "#0e7490", r*0.098);
+  x.fillStyle=g; x.beginPath(); x.arc(0,-r*0.20,r*0.235,0,7); x.fill();
+  x.fillStyle="#fff"; x.font="900 "+Math.round(r*0.16)+"px monospace"; x.textAlign="center"; x.textBaseline="middle";
+  x.fillText("</>",0,-r*0.21);
+  x.fillStyle="#1b2340"; x.font="900 "+Math.round(r*0.20)+"px Vazirmatn, sans-serif";
+  x.fillText("كوداوي",0,r*0.15);
+  x.fillStyle="#b45309"; x.font="700 "+Math.round(r*0.085)+"px Vazirmatn, sans-serif";
+  x.fillText("الختم الرسمي • OFFICIAL SEAL",0,r*0.35);
+  x.fillStyle="#f59e0b"; x.font=Math.round(r*0.13)+"px Vazirmatn, sans-serif";
+  x.fillText("\u2605",-r*0.66,0); x.fillText("\u2605",r*0.66,0);
+  x.restore();
+}
+function certDrawInto(cv, u, c){
+  const ar = certIsAr(u.name);
+  const W=1600, H=1131;
+  cv.width=W; cv.height=H;
+  const x = cv.getContext("2d");
+  x.direction = ar ? "rtl" : "ltr";
+  const VF = (w,s)=>w+" "+s+"px Vazirmatn, sans-serif";
+  x.fillStyle="#fffdf7"; x.fillRect(0,0,W,H);
+  let g1=x.createLinearGradient(0,0,W,0); g1.addColorStop(0,"#7c5cff"); g1.addColorStop(1,"#22d3ee");
+  x.fillStyle=g1; x.fillRect(0,0,W,22);
+  let g2=x.createLinearGradient(0,0,W,0); g2.addColorStop(0,"#22d3ee"); g2.addColorStop(1,"#7c5cff");
+  x.fillStyle=g2; x.fillRect(0,H-22,W,22);
+  x.strokeStyle="#7c5cff"; x.lineWidth=3; x.strokeRect(48,48,W-96,H-96);
+  x.strokeStyle="#d9b23c"; x.lineWidth=1.5; x.strokeRect(58,58,W-116,H-116);
+  x.lineWidth=6; const cl=80, co=34;
+  [[co,co,1,1],[W-co,co,-1,1],[co,H-co,1,-1],[W-co,H-co,-1,-1]].forEach(p=>{
+    x.beginPath(); x.moveTo(p[0]+cl*p[2],p[1]); x.lineTo(p[0],p[1]); x.lineTo(p[0],p[1]+cl*p[3]); x.stroke();
+  });
+  x.textAlign="center"; x.textBaseline="middle";
+  const lg=x.createLinearGradient(0,0,60,60); lg.addColorStop(0,"#7c5cff"); lg.addColorStop(1,"#22d3ee");
+  x.fillStyle=lg;
+  x.font=VF(800,34);
+  const bw1p=x.measureText("Kodawy").width, bw2p=x.measureText("كوداوي").width;
+  const lx=W/2-(bw1p+14+bw2p)/2-14-62, ly=108, ls=62;
+  x.beginPath(); x.moveTo(lx+14,ly); x.lineTo(lx+ls-14,ly); x.quadraticCurveTo(lx+ls,ly,lx+ls,ly+14); x.lineTo(lx+ls,ly+ls-14); x.quadraticCurveTo(lx+ls,ly+ls,lx+ls-14,ly+ls); x.lineTo(lx+14,ly+ls); x.quadraticCurveTo(lx,ly+ls,lx,ly+ls-14); x.lineTo(lx,ly+14); x.quadraticCurveTo(lx,ly,lx+14,ly); x.fill();
+  x.fillStyle="#fff"; x.font="900 25px monospace"; x.fillText("</>",lx+ls/2,ly+ls/2+1);
+  x.font=VF(800,34);
+  const bw1=x.measureText("Kodawy").width, bw2=x.measureText("كوداوي").width, btot=bw1+14+bw2, bs=W/2-btot/2;
+  x.textAlign="left";
+  x.fillStyle="#1b2340"; x.fillText("Kodawy",bs,ly+ls/2);
+  x.fillStyle="#7c5cff"; x.fillText("كوداوي",bs+bw1+14,ly+ls/2);
+  x.textAlign="center";
+  x.fillStyle="#1b2340"; x.font=VF(900, ar?62:54);
+  x.fillText(ar?"شهادة إتمام":"Certificate of Completion", W/2, 245);
+  const gr=x.createLinearGradient(W/2-75,0,W/2+75,0); gr.addColorStop(0,"#fbbf24"); gr.addColorStop(1,"#d9b23c");
+  x.fillStyle=gr; x.fillRect(W/2-75,290,150,5);
+  x.fillStyle="#3c4769"; x.font=VF(400,26);
+  x.fillText(ar?"تشهد منصة كوداوي لتعليم البرمجة بأن":"Kodawy Programming Academy proudly certifies that", W/2, 350);
+  x.fillStyle="#7c5cff"; x.font=VF(900,56);
+  x.fillText(u.name, W/2, 432);
+  x.fillStyle="#3c4769"; x.font=VF(400,26);
+  x.fillText(ar?"قد أتمّ بنجاح جميع دروس ومتطلبات كورس":"has successfully completed all lessons and requirements of the course", W/2, 505);
+  x.fillStyle="#0e7490"; x.font=VF(800,38);
+  x.fillText("«"+(ar?c.title:(CERT_EN_TITLES[c.id]||c.title))+"»", W/2, 572);
+  drawSeal(x, ar?300:1300, 480, 100);
+  const serial=certSerial(u.email,c.id);
+  const today=ar?new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"}):new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  if(ar){
+    x.textAlign="right"; x.fillStyle="#7a86a8"; x.font=VF(400,20);
+    x.fillText("رقم الشهادة: ", W-240, 985); x.fillText("تاريخ الإتمام: ", W-240, 1018);
+    x.fillStyle="#3c4769"; x.font=VF(700,20);
+    x.textAlign="left"; x.fillText(serial, W-228, 985); x.fillText(today, W-228, 1018);
+    x.textAlign="center";
+    x.strokeStyle="#7c5cff"; x.lineWidth=2; x.beginPath(); x.moveTo(140,960); x.lineTo(420,960); x.stroke();
+    x.fillStyle="#1b2340"; x.font=VF(700,22); x.fillText("كريم أحمد", 280, 985);
+    x.fillStyle="#7a86a8"; x.font=VF(400,15); x.fillText("مؤسس ومطوّر منصة كوداوي", 280, 1015);
+  } else {
+    x.textAlign="left"; x.fillStyle="#7a86a8"; x.font=VF(400,20);
+    x.fillText("Certificate No:", 140, 985); x.fillText("Date of completion:", 140, 1018);
+    x.fillStyle="#3c4769"; x.font=VF(700,20);
+    x.fillText(serial, 300, 985); x.fillText(today, 345, 1018);
+    x.textAlign="center";
+    x.strokeStyle="#7c5cff"; x.lineWidth=2; x.beginPath(); x.moveTo(1180,960); x.lineTo(1460,960); x.stroke();
+    x.fillStyle="#1b2340"; x.font=VF(700,22); x.fillText("Kareem Ahmad", 1320, 985);
+    x.fillStyle="#7a86a8"; x.font=VF(400,15); x.fillText("Founder & Developer, Kodawy", 1320, 1015);
+  }
+}
+let CERT_LAST = null;
+function certRender(cid){
+  const u=currentUser(); const c=DB.get("courses",[]).find(x=>x.id===cid);
+  const cv=document.getElementById("cert-cv"); if(!cv||!u||!c) return;
+  certDrawInto(cv,u,c);
+  CERT_LAST={cv:cv, name:"kodawy-certificate-"+cid+".png"};
+}
+function certDownload(){ if(!CERT_LAST) return; const a=document.createElement("a"); a.download=CERT_LAST.name; a.href=CERT_LAST.cv.toDataURL("image/png"); a.click(); }
 function vCertificate(cid){
   const u = currentUser();
   const c = DB.get("courses",[]).find(x=>x.id===cid);
   if(!c) return `<div class="empty">الدورة مش موجودة.</div>`;
   if(courseProgress(u.email,cid)!==100) return `<div class="empty">لسه ما خلّصتش كل دروس الدورة. <a href="#/course/${cid}">كمّل من هنا</a></div>`;
-  const serial = "KDW-"+btoa(u.email+cid).replace(/[^A-Z0-9]/gi,"").slice(0,8).toUpperCase();
-  const today = new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
-  return `<section class="section"><div class="container">
-    <div class="cert">
-      <div class="seal">🏆</div>
-      <div class="brand" style="justify-content:center">${BRAND}</div>
-      <h2>شهادة إتمام دورة</h2>
-      <p>يشهد فريق كوداوي بأن</p>
-      <div class="name">${esc(u.name)}</div>
-      <p>أتمّ بنجاح كل دروس دورة</p>
-      <h2 style="color:var(--cyan)">${esc(c.title)}</h2>
-      <p>بتاريخ ${today}</p>
-      <div class="cert-id">رقم الشهادة: ${serial}</div>
-    </div>
-    <div style="text-align:center;margin-top:1.5rem" class="no-print">
-      <button class="btn btn-primary" onclick="window.print()">اطبع أو احفظ PDF 🖨️</button>
+  setTimeout(()=>{ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>certRender(cid)); },0);
+  return `<style>@media print{ body *{visibility:hidden !important} #cert-cv{visibility:visible !important;position:fixed;top:0;left:0;width:100vw;height:auto} } @page{size:A4 landscape;margin:0}</style>
+  <section class="section"><div class="container" style="text-align:center">
+    <h2 style="margin-bottom:.4rem">🏆 شهادة إتمام الكورس</h2>
+    <p class="sub" style="margin-bottom:1.4rem">مبروك الإتمام! دي شهادتك الرسمية بختم كوداوي — حمّلها أو اطبعها.</p>
+    <canvas id="cert-cv" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 10px 44px #0003"></canvas>
+    <div style="margin-top:1.4rem" class="no-print">
+      <button class="btn btn-primary" onclick="certDownload()">حمّل شهادتك PNG ⬇️</button>
+      <button class="btn btn-ghost" onclick="window.print()">اطبع أو احفظ PDF 🖨️</button>
       <a class="btn btn-ghost" href="#/dashboard">ارجع للوحتي</a>
     </div>
   </div></section>`;
 }
+
 /* ================= Admin ================= */
 let adminTab = "lessons";
 function vAdmin(){
@@ -974,10 +1075,10 @@ function kodiFmt(t){
 }
 function kodiRenderAll(){
   const box = document.getElementById("kodi-msgs"); if(!box) return;
-  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">${KODI.name} بيكتب…</div>`:"");
+  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">Kodi is typing…</div>`:"");
   box.scrollTop = box.scrollHeight;
   const md = document.getElementById("kodi-mode");
-  if(md) md.textContent = kodiMode==="quiz" ? `اختبار فهم: ${kodiLessonTitle()}` : "اسأل أي حاجة في البرمجة";
+  if(md) md.textContent = kodiMode==="quiz" ? `Understanding check: ${kodiLessonTitle()}` : "Ask anything about coding";
 }
 async function kodiSend(kickoff){
   const inp = document.getElementById("kodi-in");
@@ -1013,20 +1114,20 @@ async function kodiSend(kickoff){
 (function(){
   const fab = document.createElement("button");
   fab.id = "kodi-fab"; fab.className = "kodi-fab";
-  fab.innerHTML = `🤖 اسأل ${KODI.name}`;
+  fab.innerHTML = `🤖 Ask Kodi`;
   fab.onclick = () => kodiOpen("free");
   document.body.appendChild(fab);
   const p = document.createElement("div");
   p.id = "kodi-panel"; p.className = "kodi-panel"; p.style.display = "none";
   p.innerHTML = `
     <div class="kodi-head">
-      <div class="kodi-ava">${KODI.name[0]}</div>
-      <div><div class="kodi-title">${KODI.name} <span class="kodi-badge">مساعد كوداوي</span></div>
-      <div class="kodi-sub" id="kodi-mode">اسأل أي حاجة في البرمجة</div></div>
+      <div class="kodi-ava">K</div>
+      <div><div class="kodi-title">Kodi <span class="kodi-badge">Kodawy Assistant</span></div>
+      <div class="kodi-sub" id="kodi-mode">Ask anything about coding</div></div>
       <button class="kodi-close" onclick="kodiClose()">×</button>
     </div>
     <div class="kodi-msgs" id="kodi-msgs"></div>
-    <div class="kodi-input"><input id="kodi-in" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">ابعت</button></div>`;
+    <div class="kodi-input"><input id="kodi-in" placeholder="Type your question..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">Send</button></div>`;
   document.body.appendChild(p);
   if(kodiStore().length===0) kodiPush("a", `أهلًا! أنا ${KODI.name}، مساعدك في كوداوي. اسألني أي حاجة عن الكورسات أو البرمجة.`);
 })();
