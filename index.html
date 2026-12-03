@@ -183,9 +183,9 @@ const BRAND = LOGO_SVG + '<span><span class="en">Kodawy</span> <span style="colo
 const SEED_COURSES = [
   { id:"html-css", title:"أساسيات HTML و CSS", desc:"ابني أول صفحة ويب ليك من الصفر: الوسوم الأساسية، التنسيق بالألوان والخطوط، وتخطيط الصفحات.", level:"مبتدئ", color:"#f97316", badge:"<>",
     lessons:[
-      {id:"h1", title:"مقدمة: إيه هي صفحة الويب؟", type:"video", dur:"١٠ دقائق", vid:"video/kodawy-full-h1-webpage.mp4"},
-      {id:"h2", title:"الوسوم الأساسية: فيديو + شرح مكتوب", type:"article", dur:"٨ دقائق", vid:"video/kodawy-full-h2-tags.mp4", body:"intro-tags"},
-      {id:"h3", title:"تمرين عملي: صفحتك الشخصية", type:"practice", dur:"١٤ دقيقة", vid:"video/kodawy-full-h3-practice.mp4", starter:"html-bio"}
+      {id:"h1", title:"مقدمة: إيه هي صفحة الويب؟", type:"video", dur:"١٠ دقائق", vid:"video/3-kodawy-full-h1-webpage.mp4"},
+      {id:"h2", title:"الوسوم الأساسية: فيديو + شرح مكتوب", type:"article", dur:"٨ دقائق", vid:"video/4-kodawy-full-h2-tags.mp4", body:"intro-tags"},
+      {id:"h3", title:"تمرين عملي: صفحتك الشخصية", type:"practice", dur:"١٤ دقيقة", vid:"video/5-kodawy-full-h3-practice.mp4", starter:"html-bio"}
     ]},
   { id:"js", title:"JavaScript من الصفر", desc:"اتعلم لغة الويب الأشهر: المتغيرات، الشروط، الدوال، والتعامل مع الصفحة.", level:"مبتدئ", color:"#fbbf24", badge:"JS",
     lessons:[
@@ -320,7 +320,7 @@ function migrate4(){
     const courses = DB.get("courses", []);
     const hc = courses.find(c=>c.id==="html-css");
     if(hc){
-      const vids = {h1:"video/kodawy-full-h1-webpage.mp4", h2:"video/kodawy-full-h2-tags.mp4", h3:"video/kodawy-full-h3-practice.mp4"};
+      const vids = {h1:"video/3-kodawy-full-h1-webpage.mp4", h2:"video/4-kodawy-full-h2-tags.mp4", h3:"video/5-kodawy-full-h3-practice.mp4"};
       hc.lessons.forEach(l=>{ if(vids[l.id]){ l.vid = vids[l.id]; delete l.yt; delete l.desc; } });
       const h2 = hc.lessons.find(l=>l.id==="h2"); if(h2){ h2.dur = "٨ دقائق"; h2.title = "الوسوم الأساسية: فيديو + شرح مكتوب"; }
       const h3 = hc.lessons.find(l=>l.id==="h3"); if(h3) h3.dur = "١٤ دقيقة";
