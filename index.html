@@ -159,6 +159,27 @@ body.offline #offline-bar{display:block}
 .offline-note{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:2.5rem 1.5rem;text-align:center;color:var(--muted);margin-bottom:1rem;line-height:2}
 .offline-note b{color:var(--text)}
 #install-btn{display:none;background:var(--card2);border:1px solid var(--line);color:var(--cyan);border-radius:10px;padding:.35rem .8rem;font-size:.85rem;font-weight:700}
+
+/* ==== Kodi AI assistant ==== */
+.kodi-fab{position:fixed;bottom:20px;inset-inline-start:20px;z-index:120;background:linear-gradient(135deg,var(--violet),#5b8cff);color:#fff;border:none;border-radius:99px;padding:.85rem 1.4rem;font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 10px 30px rgba(124,92,255,.45);display:flex;gap:.5rem;align-items:center}
+.kodi-fab:hover{transform:translateY(-2px)}
+.kodi-panel{position:fixed;bottom:86px;inset-inline-start:16px;z-index:121;width:min(400px,calc(100vw - 32px));height:min(560px,72vh);background:var(--card);border:1px solid var(--violet);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.kodi-head{background:linear-gradient(135deg,rgba(124,92,255,.25),rgba(34,211,238,.12));padding:.8rem 1rem;display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--line)}
+.kodi-ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;flex-shrink:0}
+.kodi-title{font-weight:800}
+.kodi-sub{font-size:.75rem;color:var(--muted)}
+.kodi-close{margin-inline-start:auto;background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer}
+.kodi-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.kodi-msg{max-width:85%;padding:.6rem .9rem;border-radius:14px;line-height:1.7;font-size:.95rem;white-space:pre-wrap;word-break:break-word}
+.kodi-msg.a{background:rgba(124,92,255,.15);border:1px solid rgba(124,92,255,.35);align-self:flex-start;border-start-start-radius:4px}
+.kodi-msg.u{background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);align-self:flex-end;border-start-end-radius:4px}
+.kodi-msg pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:10px;padding:.6rem;overflow-x:auto;font-family:ui-monospace,monospace;font-size:.85rem;margin:.4rem 0;white-space:pre}
+.kodi-msg code{font-family:ui-monospace,monospace;color:var(--cyan)}
+.kodi-input{display:flex;gap:.5rem;padding:.7rem;border-top:1px solid var(--line)}
+.kodi-input input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.6rem .9rem;color:var(--text);font-family:inherit}
+.kodi-input button{background:var(--violet);color:#fff;border:none;border-radius:12px;padding:.6rem 1.1rem;font-weight:800;cursor:pointer}
+.kodi-badge{font-size:.7rem;background:rgba(34,211,238,.15);color:var(--cyan);border-radius:99px;padding:.15rem .6rem;font-weight:700}
+.kodi-typing{color:var(--muted);font-size:.85rem;font-style:italic}
 </style>
 </head>
 <body>
@@ -578,6 +599,7 @@ function vLesson(cid,lid){
       ${done
         ? `<span class="tag tag-beg" style="font-size:1rem;padding:.5rem 1.2rem">✓ خلّصت الدرس ده</span>`
         : `<button class="btn btn-primary" onclick="completeLesson('${cid}','${lid}')">أكملت الدرس ✓</button>`}
+      <button class="btn btn-ghost" style="border-color:var(--violet)" onclick="kodiQuiz('${cid}','${lid}')">🤖 اختبر فهمك مع كودي</button>
       <a class="btn btn-ghost" href="#/course/${cid}">ارجع للدورة</a>
     </div>
   </div></section>`;
@@ -889,5 +911,126 @@ if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serv
 window.addEventListener("hashchange", render);
 render();
 </script>
+
+<script>
+/* ================= Kodi AI assistant ================= */
+const KODI = { name:"كودي", key:"", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxPerDay:30 };
+let kodiMode = "free", kodiCtx = null, kodiBusy = false;
+const kodiKeyName = () => kodiMode==="quiz" ? "chat_quiz" : "chat_free";
+const kodiStore = () => DB.get(kodiKeyName(), []);
+const kodiSaveStore = m => DB.set(kodiKeyName(), m.slice(-30));
+
+function kodiCatalog(){
+  return DB.get("courses",[]).map(c=>`كورس "${c.title}" — الدروس: ` + c.lessons.map(l=>l.title).join("، ")).join("\n").slice(0,2200);
+}
+function kodiLessonTitle(){
+  const c = DB.get("courses",[]).find(x=>x.id===(kodiCtx||{}).cid);
+  const l = c && c.lessons.find(x=>x.id===kodiCtx.lid);
+  return l ? l.title : "الدرس";
+}
+function kodiSys(){
+  if(kodiMode==="quiz"){
+    const c = DB.get("courses",[]).find(x=>x.id===(kodiCtx||{}).cid);
+    const l = c && c.lessons.find(x=>x.id===kodiCtx.lid);
+    let material = "";
+    if(l && l.body && ARTICLES[l.body]) material = ARTICLES[l.body].replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,1500);
+    return `انت "${KODI.name}"، مدرس برمجة مصري شاطر وودود على منصة كوداوي. الطالب لسه مخلص درس "${l?l.title:''}" من كورس "${c?c.title:''}". ${material?`محتوى الدرس: ${material}`:""}
+مهمتك تختبر فهمه للدرس بأسلوب active recall: اسأل سؤال واحد قصير في المرة واستنى إجابته، قيّمها (صح / قريب / غلط) مع توضيح بسيط، وبعدين اسأل اللي بعده. غطّي أهم ٤-٥ نقط في الدرس، وفي الآخر اقفل بملخص تشجيعي. اتكلم مصري بسيط، إجابات قصيرة ومركزة. لو سأل سؤال برمجي بره الدرس جاوب باختصار وارجع للاختبار.`;
+  }
+  return `انت "${KODI.name}"، المساعد الذكي لمنصة كوداوي لتعليم البرمجة بالعربي. بتجاوب على أسئلة الطلبة عن الكورسات والبرمجة بأسلوب مدرس شاطر حقيقي: مصري بسيط وواضح، إجابات مركزة، وأمثلة كود جوا تلات backticks لما ينفع. دي الكورسات والدروس المتاحة على المنصة:
+${kodiCatalog()}
+لو حد سأل عن كورس موجود وجّهه ليه بالاسم. لو السؤال مش عن برمجة أو تعلّم، جاوب باختصار وارجع للموضوع. متدّعيش إنك إنسان: انت مساعد ذكاء اصطناعي اسمه ${KODI.name}.`;
+}
+function kodiQuotaOk(){ const q=DB.get("chat_quota",{d:"",n:0}); return q.d!==new Date().toISOString().slice(0,10) || q.n<KODI.maxPerDay; }
+function kodiQuotaBump(){ const t=new Date().toISOString().slice(0,10); const q=DB.get("chat_quota",{d:t,n:0}); DB.set("chat_quota",{d:t,n:(q.d===t?q.n:0)+1}); }
+
+function kodiOpen(mode,ctx){
+  kodiMode = mode||"free"; kodiCtx = ctx||null;
+  document.getElementById("kodi-panel").style.display="flex";
+  document.getElementById("kodi-fab").style.display="none";
+  kodiRenderAll();
+  if(kodiMode==="quiz" && kodiStore().length===0) kodiKickoff();
+  setTimeout(()=>{ const i=document.getElementById("kodi-in"); if(i) i.focus(); },100);
+}
+function kodiClose(){
+  document.getElementById("kodi-panel").style.display="none";
+  document.getElementById("kodi-fab").style.display="flex";
+}
+function kodiQuiz(cid,lid){ kodiOpen("quiz",{cid,lid}); }
+
+function kodiKickoff(){
+  if(!KODI.key){
+    kodiPush("a", `أهلًا بيك! أنا ${KODI.name}. يلا نتأكد إن الدرس اتفهم صح:\n\nلو صاحبك سألك: درس "${kodiLessonTitle()}" بيتكلم عن إيه؟ جاوبه في جملتين.`);
+    return;
+  }
+  kodiSend(true);
+}
+function kodiPush(r,t){ const m=kodiStore(); m.push({r,t}); kodiSaveStore(m); kodiRenderAll(); }
+function kodiFmt(t){
+  let s = esc(t);
+  s = s.replace(/```([\s\S]*?)```/g,(m,c)=>`<pre>${c.trim()}</pre>`);
+  s = s.replace(/`([^`\n]+)`/g,"<code>$1</code>");
+  return s;
+}
+function kodiRenderAll(){
+  const box = document.getElementById("kodi-msgs"); if(!box) return;
+  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">${KODI.name} بيكتب…</div>`:"");
+  box.scrollTop = box.scrollHeight;
+  const md = document.getElementById("kodi-mode");
+  if(md) md.textContent = kodiMode==="quiz" ? `اختبار فهم: ${kodiLessonTitle()}` : "اسأل أي حاجة في البرمجة";
+}
+async function kodiSend(kickoff){
+  const inp = document.getElementById("kodi-in");
+  const txt = kickoff ? "" : inp.value.trim();
+  if(!kickoff && !txt) return;
+  if(kodiBusy) return;
+  if(!kickoff && !kodiQuotaOk()){ kodiPush("a","وصلت للحد اليومي (٣٠ رسالة). نكمل بكرة إن شاء الله."); return; }
+  if(!kickoff){ kodiPush("u",txt); kodiQuotaBump(); inp.value=""; }
+  if(!KODI.key){
+    if(!kickoff) setTimeout(()=>kodiPush("a","لسه بيتم تفعيلي رسمي، قريب جدًا هرد عليك بإجابات كاملة."),400);
+    return;
+  }
+  kodiBusy = true; kodiRenderAll();
+  const hist = kodiStore().slice(-12).map(x=>({role:x.r==="u"?"user":"model",parts:[{text:x.t}]}));
+  if(kickoff) hist.push({role:"user",parts:[{text:"(ابدأ اختبار الفهم بأول سؤال قصير)"}]});
+  let reply = null;
+  for(const model of KODI.models){
+    try{
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(KODI.key)}`,{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({system_instruction:{parts:[{text:kodiSys()}]},contents:hist,generationConfig:{temperature:0.7,maxOutputTokens:700}})
+      });
+      if(res.status===429){ reply="زحمة شوية النهاردة، وصلنا لحد الاستخدام المجاني. جرب تاني بعد شوية أو بكرة."; break; }
+      if(!res.ok){ continue; }
+      const data = await res.json();
+      reply = (((data.candidates||[])[0]||{}).content||{}).parts ? data.candidates[0].content.parts.map(p=>p.text||"").join("").trim() : null;
+      if(reply) break;
+    }catch(e){ break; }
+  }
+  kodiBusy = false;
+  kodiPush("a", reply || "معلش، حصلت مشكلة في الاتصال. جرب تاني كده.");
+}
+(function(){
+  const fab = document.createElement("button");
+  fab.id = "kodi-fab"; fab.className = "kodi-fab";
+  fab.innerHTML = `🤖 اسأل ${KODI.name}`;
+  fab.onclick = () => kodiOpen("free");
+  document.body.appendChild(fab);
+  const p = document.createElement("div");
+  p.id = "kodi-panel"; p.className = "kodi-panel"; p.style.display = "none";
+  p.innerHTML = `
+    <div class="kodi-head">
+      <div class="kodi-ava">${KODI.name[0]}</div>
+      <div><div class="kodi-title">${KODI.name} <span class="kodi-badge">مساعد كوداوي</span></div>
+      <div class="kodi-sub" id="kodi-mode">اسأل أي حاجة في البرمجة</div></div>
+      <button class="kodi-close" onclick="kodiClose()">×</button>
+    </div>
+    <div class="kodi-msgs" id="kodi-msgs"></div>
+    <div class="kodi-input"><input id="kodi-in" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">ابعت</button></div>`;
+  document.body.appendChild(p);
+  if(kodiStore().length===0) kodiPush("a", `أهلًا! أنا ${KODI.name}، مساعدك في كوداوي. اسألني أي حاجة عن الكورسات أو البرمجة.`);
+})();
+</script>
+
 </body>
 </html>
