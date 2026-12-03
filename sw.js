@@ -1,7 +1,7 @@
-const CACHE = "kodawy-v6";
+const CACHE = "kodawy-v7";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => fetch(new Request(a, { cache: "reload" })).then(r => r.ok ? c.put(a, r) : null).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -15,11 +15,11 @@ self.addEventListener("fetch", e => {
   }
   // الفيديوهات: المتصفح بيطلبها بـ Range requests — سيبها للشبكة على طول ومتخزنهاش
   if (e.request.headers.has("range") || /\.(mp4|webm|mov)$/i.test(url.pathname)) return;
+  // الشبكة الأول عشان أي تحديث يوصل، والكاش لو مفيش نت
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(resp => {
-      const copy = resp.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
+    fetch(new Request(e.request, { cache: "no-cache" })).then(resp => {
+      if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return resp;
-    }).catch(() => caches.match("index.html")))
+    }).catch(() => caches.match(e.request).then(hit => hit || caches.match("index.html")))
   );
 });
