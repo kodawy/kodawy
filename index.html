@@ -914,7 +914,7 @@ render();
 
 <script>
 /* ================= Kodi AI assistant ================= */
-const KODI = { name:"كودي", key:"", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxPerDay:30 };
+const KODI = { name:"كودي", key:"AQ.Ab8RN6Jh-lCROr8k5uFeCoayK9qxzlJs7uMig1eWcSO4jmtPvw", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxPerDay:30 };
 let kodiMode = "free", kodiCtx = null, kodiBusy = false;
 const kodiKeyName = () => kodiMode==="quiz" ? "chat_quiz" : "chat_free";
 const kodiStore = () => DB.get(kodiKeyName(), []);
