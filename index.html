@@ -269,6 +269,21 @@ Object.assign(ARTICLES, {
   "sql-intro": `<h3>قاعدة البيانات يعني إيه؟</h3><p>قاعدة البيانات هي مكان منظم بنخزن فيه البيانات عشان نرجعها بسرعة. أي موقع فيه حسابات أو منتجات وراه قاعدة بيانات.</p><h3>المفاهيم الأساسية</h3><ul><li><b>جدول (Table)</b> — زي شيت إكسيل: مثلًا جدول "الطلاب"</li><li><b>صف (Row)</b> — سجل واحد: طالب واحد</li><li><b>عمود (Column)</b> — خاصية: الاسم، السن، الإيميل</li><li><b>SQL</b> — اللغة اللي بنكلم بيها قاعدة البيانات</li></ul><h3>أشهر الأنظمة</h3><p>MySQL وPostgreSQL وSQLite — كلهم بيفهموا SQL بفروق بسيطة.</p>`,
   "sql-commands": `<h3>أهم أوامر SQL</h3><pre>-- إنشاء جدول\nCREATE TABLE students (\n  id INT, name VARCHAR(50), age INT\n);\n\n-- إضافة بيانات\nINSERT INTO students VALUES (1, 'Kareem', 21);\n\n-- قراءة البيانات\nSELECT * FROM students WHERE age >= 18;\n\n-- تعديل وحذف\nUPDATE students SET age = 22 WHERE id = 1;\nDELETE FROM students WHERE id = 1;</pre><p>جرب الأوامر دي بنفسك على <a href="https://www.programiz.com/sql/online-compiler/" target="_blank" rel="noopener" style="color:var(--cyan)">محرر SQL أونلاين من Programiz</a> — من غير أي تنزيل.</p>`
 });
+const SEED_JAVA_V4 = { id:"java", title:"Java من الصفر للاحتراف", desc:"من أول برنامج لحد مشروع كامل — سلسلة ١٢ جزء بصوت عربي تمشي فيها بالترتيب.", level:"مبتدئ", color:"#fb7185", badge:"J",
+  lessons:[
+    {id:"jv1", stage:"المرحلة ١: الأساسيات", title:"الجزء ١: مقدمة Java", type:"video", dur:"١٢ دقيقة", vid:"video/1-kodawy-full-v1-java-intro.mp4"},
+    {id:"jv2", stage:"المرحلة ١: الأساسيات", title:"الجزء ٢: الشروط if و else", type:"video", dur:"٨ دقايق", vid:"video/36-kodawy-full-java02-conditions.mp4"},
+    {id:"jv3", stage:"المرحلة ١: الأساسيات", title:"الجزء ٣: الحلقات", type:"video", dur:"٧ دقايق", vid:"video/37-kodawy-full-java03-loops.mp4"},
+    {id:"jv4", stage:"المرحلة ١: الأساسيات", title:"الجزء ٤: المصفوفات", type:"video", dur:"٦ دقايق", vid:"video/38-kodawy-full-java04-arrays.mp4"},
+    {id:"jv5", stage:"المرحلة ١: الأساسيات", title:"الجزء ٥: الدوال", type:"video", dur:"٧ دقايق", vid:"video/40-kodawy-full-java05-methods.mp4"},
+    {id:"jv6", stage:"المرحلة ٢: البرمجة كائنية التوجه OOP", title:"الجزء ٦: البرمجة كائنية التوجه OOP", type:"video", dur:"١٠ دقايق", vid:"video/2-kodawy-full-v3-java-oop.mp4"},
+    {id:"jv7", stage:"المرحلة ٢: البرمجة كائنية التوجه OOP", title:"الجزء ٧: الوراثة", type:"video", dur:"٦ دقايق", vid:"video/41-kodawy-full-java07-inheritance.mp4"},
+    {id:"jv8", stage:"المرحلة ٢: البرمجة كائنية التوجه OOP", title:"الجزء ٨: تعدد الأشكال والواجهات", type:"video", dur:"٦ دقايق", vid:"video/42-kodawy-full-java08-poly.mp4"},
+    {id:"jv9", stage:"المرحلة ٣: الأدوات والمشروع", title:"الجزء ٩: القوائم والخرايط", type:"video", dur:"٦ دقايق", vid:"video/43-kodawy-full-java09-collections.mp4"},
+    {id:"jv10", stage:"المرحلة ٣: الأدوات والمشروع", title:"الجزء ١٠: الأخطاء والاستثناءات", type:"video", dur:"٥ دقايق", vid:"video/44-kodawy-full-java10-exceptions.mp4"},
+    {id:"jv11", stage:"المرحلة ٣: الأدوات والمشروع", title:"الجزء ١١: قراية وكتابة الملفات", type:"video", dur:"٥ دقايق", vid:"video/45-kodawy-full-java11-files.mp4"},
+    {id:"jv12", stage:"المرحلة ٣: الأدوات والمشروع", title:"الجزء ١٢: المشروع الختامي", type:"video", dur:"٦ دقايق", vid:"video/46-kodawy-full-java12-project.mp4"}
+  ]};
 const SEED_JAVA_V3 = { id:"java", title:"Java من الصفر للاحتراف", desc:"من أول برنامج لحد الـ OOP والكورس الشامل — متقسمة مراحل تمشي فيها بالترتيب.", level:"مبتدئ", color:"#fb7185", badge:"J",
   lessons:[
     {id:"v1", stage:"المرحلة ١: الأساسيات", title:"الدرس الأول: مقدمة Java للمبتدئين", type:"video", dur:"١٥ دقيقة", yt:"lKpGdp53jE8", desc:"دورة تعلم لغة Java للمبتدئين"},
@@ -334,12 +349,25 @@ function migrate4(){
     DB.set("seeded_v5", true);
   }
 }
+function migrate6(){
+  if(!DB.get("seeded_v6")){
+    let courses = DB.get("courses", []);
+    courses = courses.filter(c=>c.id!=="java");
+    courses.push(SEED_JAVA_V4);
+    DB.set("courses", courses);
+    DB.set("seeded_v6", true);
+  }
+}
 const VIDEO_MAP = {
   "js:j1": {vid:"video/1-kodawy-full-j1-if-else.mp4", dur:"١٤ دقيقة"}
 };
 const YT_MAP = {
   "lKpGdp53jE8": {vid:"video/1-kodawy-full-v1-java-intro.mp4", dur:"١٢ دقيقة"},
-  "ezCkDASvV3U": {vid:"video/2-kodawy-full-v3-java-oop.mp4", dur:"١٠ دقايق"}
+  "ezCkDASvV3U": {vid:"video/2-kodawy-full-v3-java-oop.mp4", dur:"١٠ دقايق"},
+  "lYLU4_L8ARg": {vid:"video/47-kodawy-full-s1-sql-intro.mp4", dur:"١٠ دقايق"},
+  "6sg90Yl01qs": {vid:"video/48-kodawy-full-s3-sql-database.mp4", dur:"٧ دقايق"},
+  "ydcV81DYboM": {vid:"video/52-kodawy-full-s5-sql-select.mp4", dur:"٩ دقايق"},
+  "xNm6y8SYcs4": {vid:"video/50-kodawy-full-p1-python-todo.mp4", dur:"١٠ دقايق"}
 };
 function applyVideos(){
   const courses = DB.get("courses", []);
@@ -354,6 +382,7 @@ seed();
 migrate();
 migrate3();
 migrate4();
+migrate6();
 applyVideos();
 </script>
 <script>
