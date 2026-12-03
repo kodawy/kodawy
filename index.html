@@ -1260,13 +1260,17 @@ function kodiVideoReply(txt){
   if(byCourse) return byCourse;
   const byLesson=v.find(x=>q.indexOf(String(x.l).toLowerCase())>-1);
   if(byLesson) return byLesson;
-  const langs=[["java","جافا"],["python","بايثون"],["sql","sql"],["html","html"],["css","css"]];
-  for(const pair of langs){
-    if(q.indexOf(pair[0])>-1 || q.indexOf(pair[1])>-1){
-      const hit=v.find(x=>(String(x.c)+" "+String(x.l)).toLowerCase().indexOf(pair[0])>-1);
-      if(hit) return hit;
-    }
-  }
+  const isJS=/جافا\s*سكريبت|javascript|\bjs\b/.test(q);
+  const isJava=!isJS&&/جافا|\bjava\b/.test(q);
+  const rules=[
+    [isJava,/java(?!script)/i],
+    [isJS,/javascript/i],
+    [/python|بايثون|\bpy\b/.test(q),/python/i],
+    [/sql|قواعد|داتابيز/.test(q),/sql/i],
+    [/html|ويب|\bweb\b/.test(q),/html|web/i],
+    [/css|تنسيق/.test(q),/css/i]
+  ];
+  for(const r of rules){ if(r[0]){ const hit=v.find(x=>r[1].test(String(x.c)+" "+String(x.l))); if(hit) return hit; } }
   return null;
 }
 function kodiLessonTitle(){
