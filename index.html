@@ -337,11 +337,15 @@ function migrate4(){
 const VIDEO_MAP = {
   "js:j1": {vid:"video/1-kodawy-full-j1-if-else.mp4", dur:"١٤ دقيقة"}
 };
+const YT_MAP = {
+  "lKpGdp53jE8": {vid:"video/1-kodawy-full-v1-java-intro.mp4", dur:"١٢ دقيقة"},
+  "ezCkDASvV3U": {vid:"video/2-kodawy-full-v3-java-oop.mp4", dur:"١٠ دقايق"}
+};
 function applyVideos(){
   const courses = DB.get("courses", []);
   let changed = false;
   courses.forEach(c=>c.lessons.forEach(l=>{
-    const m = VIDEO_MAP[c.id+":"+l.id];
+    const m = VIDEO_MAP[c.id+":"+l.id] || (l.yt && YT_MAP[l.yt]);
     if(m && l.vid!==m.vid){ l.vid=m.vid; l.dur=m.dur; delete l.yt; delete l.desc; changed=true; }
   }));
   if(changed) DB.set("courses", courses);
