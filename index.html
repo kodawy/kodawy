@@ -1037,8 +1037,16 @@ function certToggleLight(cid){
 }
 function vCertificate(cid){
   const u = currentUser();
+  if(!cid){
+    const comps = ((DB.get("completions",{})||{})[u.email])||{};
+    const done = DB.get("courses",[]).filter(c=>comps[c.id]).map(c=>({id:c.id, d:String(comps[c.id])}));
+    done.sort((a,b)=>b.d.localeCompare(a.d));
+    if(done.length){ location.hash = "#/certificate/"+done[0].id; return `<div class="empty">بنوديك على شهادتك…</div>`; }
+    location.hash = "#/dashboard";
+    return `<div class="empty">لسه ما خلّصتش كورس عشان تاخد شهادته. <a href="#/courses">اختار كورس وابدأ</a></div>`;
+  }
   const c = DB.get("courses",[]).find(x=>x.id===cid);
-  if(!c) return `<div class="empty">الدورة مش موجودة.</div>`;
+  if(!c) return `<div class="empty">الدورة مش موجودة. <a href="#/dashboard">ارجع للوحتي</a></div>`;
   if(courseProgress(u.email,cid)!==100) return `<div class="empty">لسه ما خلّصتش كل دروس الدورة. <a href="#/course/${cid}">كمّل من هنا</a></div>`;
   setTimeout(()=>{ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>certRender(cid)); },0);
   return `<style>@media print{ body *{visibility:hidden !important} #cert-cv{visibility:visible !important;position:fixed;top:0;left:0;width:100vw;height:auto} } @page{size:A4 landscape;margin:0}</style>
