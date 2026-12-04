@@ -11,7 +11,7 @@
 <title>Kodawy | كوداوي — اتعلم برمجة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%237c5cff"/><stop offset="1" stop-color="%2322d3ee"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(%23g)"/><text x="32" y="42" font-family="monospace" font-size="26" font-weight="bold" fill="white" text-anchor="middle">&lt;/&gt;</text></svg>'>
 <style>
 :root{
@@ -138,14 +138,6 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .tbl tr:last-child td{border-bottom:none}
 .form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem;max-width:640px}
 .form-card label{display:block;font-size:.88rem;color:var(--muted);margin:.9rem 0 .3rem;font-weight:600}
-/* ===== Certificate ===== */
-.cert{max-width:820px;margin:2rem auto;background:linear-gradient(160deg,#151d38,#0e1425);border:1px solid var(--violet);border-radius:24px;padding:3rem;text-align:center;position:relative;overflow:hidden}
-.cert::before{content:"";position:absolute;inset:12px;border:2px dashed rgba(124,92,255,.35);border-radius:18px;pointer-events:none}
-.cert .seal{width:80px;height:80px;margin:0 auto 1rem;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:2rem}
-.cert h2{font-size:1.6rem;margin:.6rem 0}
-.cert .name{font-size:2rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:.8rem 0}
-.cert p{color:var(--muted)}
-.cert .cert-id{margin-top:1.4rem;font-size:.8rem;color:var(--muted);font-family:monospace}
 /* ===== Misc ===== */
 .footer{border-top:1px solid var(--line);padding:2.5rem 0 6rem;margin-top:3rem;color:var(--muted);text-align:center}
 .foot-tag{max-width:34rem;margin:0 auto;line-height:1.8}
@@ -175,7 +167,6 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radi
 @keyframes pop{from{transform:translateX(50%) translateY(10px);opacity:0}}
 .empty{text-align:center;color:var(--muted);padding:3rem 1rem}
 .pill-user{display:flex;align-items:center;gap:.5rem;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:.3rem .9rem;font-size:.9rem;font-weight:700}
-@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;inset:0;border:none}.no-print{display:none}}
 /* ===== Offline & PWA ===== */
 #offline-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:#451a1a;color:#fecaca;text-align:center;padding:.6rem 1rem;font-size:.9rem;border-top:1px solid #7f1d1d}
 body.offline #offline-bar{display:block}
@@ -990,114 +981,60 @@ function vDashboard(){
 }
 /* ================= Certificate ================= */
 /* ================= Certificates (v2: official light design, bilingual, seal) ================= */
-const CERT_EN_TITLES = {"html-css":"HTML & CSS Basics","js":"JavaScript from Scratch","python":"Python for Beginners","fundamentals":"Programming Fundamentals","sql":"Databases & SQL","java":"Java: From Zero to Pro"};
-const certIsAr = name => /[\u0600-\u06FF]/.test(name||"");
+/* ===== Certificates (design v2: one per real course) ===== */
 function certSerial(email,cid){ let h=5381; const s=email+"|"+cid; for(let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; } return "KDW-"+h.toString(36).toUpperCase().padStart(7,"0"); }
-function drawSeal(x,cx,cy,r){
-  x.save(); x.translate(cx,cy); x.rotate(-7*Math.PI/180);
-  const g=x.createLinearGradient(-r,-r,r,r); g.addColorStop(0,"#7c5cff"); g.addColorStop(1,"#22d3ee");
-  x.lineWidth=r*0.045; x.strokeStyle=g; x.beginPath(); x.arc(0,0,r,0,7); x.stroke();
-  x.lineWidth=r*0.012; x.strokeStyle="#fbbf24"; x.beginPath(); x.arc(0,0,r*0.945,0,7); x.stroke();
-  x.lineWidth=r*0.02; x.strokeStyle=g; x.beginPath(); x.arc(0,0,r*0.60,0,7); x.stroke();
-  const arcText=(txt,rr,top,color,size)=>{
-    x.fillStyle=color; x.font="800 "+Math.round(size)+"px Vazirmatn, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
-    const step=(Math.PI*0.92)/Math.max(txt.length-1,1);
-    const start= top ? -Math.PI/2 - step*(txt.length-1)/2 : Math.PI/2 + step*(txt.length-1)/2;
-    for(let i=0;i<txt.length;i++){
-      const a = top ? start + i*step : start - i*step;
-      x.save(); x.translate(Math.cos(a)*rr, Math.sin(a)*rr); x.rotate(a + (top? Math.PI/2 : -Math.PI/2)); x.fillText(txt[i],0,0); x.restore();
-    }
-  };
-  arcText("KODAWY PROGRAMMING ACADEMY", r*0.80, true, "#5b21b6", r*0.115);
-  arcText("\u2605 EST. 2026 \u2605 CAIRO, EGYPT \u2605", r*0.80, false, "#0e7490", r*0.098);
-  x.fillStyle=g; x.beginPath(); x.arc(0,-r*0.20,r*0.235,0,7); x.fill();
-  x.fillStyle="#fff"; x.font="900 "+Math.round(r*0.16)+"px monospace"; x.textAlign="center"; x.textBaseline="middle";
-  x.fillText("</>",0,-r*0.21);
-  x.fillStyle="#1b2340"; x.font="900 "+Math.round(r*0.20)+"px Vazirmatn, sans-serif";
-  x.fillText("كوداوي",0,r*0.15);
-  x.fillStyle="#b45309"; x.font="700 "+Math.round(r*0.085)+"px Vazirmatn, sans-serif";
-  x.fillText("الختم الرسمي • OFFICIAL SEAL",0,r*0.35);
-  x.fillStyle="#f59e0b"; x.font=Math.round(r*0.13)+"px Vazirmatn, sans-serif";
-  x.fillText("\u2605",-r*0.66,0); x.fillText("\u2605",r*0.66,0);
-  x.restore();
+const CERT_FILES = {"fundamentals":"c1","html-css":"c2","js":"c3","python":"c4","sql":"c5","java":"c6"};
+const CERT_IMGS = {};
+let CERT_LAST = null, CERT_LIGHT = false;
+function certImg(src){
+  if(CERT_IMGS[src]) return Promise.resolve(CERT_IMGS[src]);
+  return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ CERT_IMGS[src]=im; res(im); }; im.onerror=()=>rej(new Error("cert-image")); im.src=src; });
 }
-function certDrawInto(cv, u, c){
-  const ar = certIsAr(u.name);
+function certDate(u,c){
+  const comp = ((DB.get("completions",{})||{})[u.email]||{})[c.id];
+  const d = comp ? new Date(comp+"T12:00:00") : new Date();
+  const p = n => String(n).padStart(2,"0");
+  return p(d.getDate())+" / "+p(d.getMonth()+1)+" / "+d.getFullYear();
+}
+async function certDrawInto(cv,u,c){
+  const f = CERT_FILES[c.id];
+  if(!f) throw new Error("no-cert");
+  const src = "cert/" + (CERT_LIGHT ? "w" : "c") + f.slice(1) + ".png";
+  const im = await certImg(src);
   const W=1600, H=1131;
   cv.width=W; cv.height=H;
   const x = cv.getContext("2d");
-  x.direction = ar ? "rtl" : "ltr";
-  const VF = (w,s)=>w+" "+s+"px Vazirmatn, sans-serif";
-  x.fillStyle="#fffdf7"; x.fillRect(0,0,W,H);
-  let g1=x.createLinearGradient(0,0,W,0); g1.addColorStop(0,"#7c5cff"); g1.addColorStop(1,"#22d3ee");
-  x.fillStyle=g1; x.fillRect(0,0,W,22);
-  let g2=x.createLinearGradient(0,0,W,0); g2.addColorStop(0,"#22d3ee"); g2.addColorStop(1,"#7c5cff");
-  x.fillStyle=g2; x.fillRect(0,H-22,W,22);
-  x.strokeStyle="#7c5cff"; x.lineWidth=3; x.strokeRect(48,48,W-96,H-96);
-  x.strokeStyle="#d9b23c"; x.lineWidth=1.5; x.strokeRect(58,58,W-116,H-116);
-  x.lineWidth=6; const cl=80, co=34;
-  [[co,co,1,1],[W-co,co,-1,1],[co,H-co,1,-1],[W-co,H-co,-1,-1]].forEach(p=>{
-    x.beginPath(); x.moveTo(p[0]+cl*p[2],p[1]); x.lineTo(p[0],p[1]); x.lineTo(p[0],p[1]+cl*p[3]); x.stroke();
-  });
-  x.textAlign="center"; x.textBaseline="middle";
-  const lg=x.createLinearGradient(0,0,60,60); lg.addColorStop(0,"#7c5cff"); lg.addColorStop(1,"#22d3ee");
-  x.fillStyle=lg;
-  x.font=VF(800,34);
-  const bw1p=x.measureText("Kodawy").width, bw2p=x.measureText("كوداوي").width;
-  const lx=W/2-(bw1p+14+bw2p)/2-14-62, ly=108, ls=62;
-  x.beginPath(); x.moveTo(lx+14,ly); x.lineTo(lx+ls-14,ly); x.quadraticCurveTo(lx+ls,ly,lx+ls,ly+14); x.lineTo(lx+ls,ly+ls-14); x.quadraticCurveTo(lx+ls,ly+ls,lx+ls-14,ly+ls); x.lineTo(lx+14,ly+ls); x.quadraticCurveTo(lx,ly+ls,lx,ly+ls-14); x.lineTo(lx,ly+14); x.quadraticCurveTo(lx,ly,lx+14,ly); x.fill();
-  x.fillStyle="#fff"; x.font="900 25px monospace"; x.fillText("</>",lx+ls/2,ly+ls/2+1);
-  x.font=VF(800,34);
-  const bw1=x.measureText("Kodawy").width, bw2=x.measureText("كوداوي").width, btot=bw1+14+bw2, bs=W/2-btot/2;
-  x.textAlign="left";
-  x.fillStyle="#1b2340"; x.fillText("Kodawy",bs,ly+ls/2);
-  x.fillStyle="#7c5cff"; x.fillText("كوداوي",bs+bw1+14,ly+ls/2);
-  x.textAlign="center";
-  x.fillStyle="#1b2340"; x.font=VF(900, ar?62:54);
-  x.fillText(ar?"شهادة إتمام":"Certificate of Completion", W/2, 245);
-  const gr=x.createLinearGradient(W/2-75,0,W/2+75,0); gr.addColorStop(0,"#fbbf24"); gr.addColorStop(1,"#d9b23c");
-  x.fillStyle=gr; x.fillRect(W/2-75,290,150,5);
-  x.fillStyle="#3c4769"; x.font=VF(400,26);
-  x.fillText(ar?"تشهد منصة كوداوي لتعليم البرمجة بأن":"Kodawy Programming Academy proudly certifies that", W/2, 350);
-  x.fillStyle="#7c5cff"; x.font=VF(900,56);
-  x.fillText(u.name, W/2, 432);
-  x.fillStyle="#3c4769"; x.font=VF(400,26);
-  x.fillText(ar?"قد أتمّ بنجاح جميع دروس ومتطلبات كورس":"has successfully completed all lessons and requirements of the course", W/2, 505);
-  x.fillStyle="#0e7490"; x.font=VF(800,38);
-  x.fillText("«"+(ar?c.title:(CERT_EN_TITLES[c.id]||c.title))+"»", W/2, 572);
-  drawSeal(x, ar?300:1300, 480, 100);
-  const serial=certSerial(u.email,c.id);
-  const compDate=((DB.get("completions",{})[u.email]||{})[c.id]);
-  const dObj = compDate ? new Date(compDate+"T12:00:00") : new Date();
-  const today=ar?dObj.toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"}):dObj.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
-  if(ar){
-    x.textAlign="right"; x.fillStyle="#7a86a8"; x.font=VF(400,20);
-    x.fillText("رقم الشهادة: ", W-240, 985); x.fillText("تاريخ الإتمام: ", W-240, 1018);
-    x.fillStyle="#3c4769"; x.font=VF(700,20);
-    x.textAlign="left"; x.fillText(serial, W-228, 985); x.fillText(today, W-228, 1018);
-    x.textAlign="center";
-    x.strokeStyle="#7c5cff"; x.lineWidth=2; x.beginPath(); x.moveTo(140,960); x.lineTo(420,960); x.stroke();
-    x.fillStyle="#1b2340"; x.font=VF(700,22); x.fillText("كريم أحمد", 280, 985);
-    x.fillStyle="#7a86a8"; x.font=VF(400,15); x.fillText("مؤسس ومطوّر منصة كوداوي", 280, 1015);
-  } else {
-    x.textAlign="left"; x.fillStyle="#7a86a8"; x.font=VF(400,20);
-    x.fillText("Certificate No:", 140, 985); x.fillText("Date of completion:", 140, 1018);
-    x.fillStyle="#3c4769"; x.font=VF(700,20);
-    x.fillText(serial, 300, 985); x.fillText(today, 345, 1018);
-    x.textAlign="center";
-    x.strokeStyle="#7c5cff"; x.lineWidth=2; x.beginPath(); x.moveTo(1180,960); x.lineTo(1460,960); x.stroke();
-    x.fillStyle="#1b2340"; x.font=VF(700,22); x.fillText("Kareem Ahmad", 1320, 985);
-    x.fillStyle="#7a86a8"; x.font=VF(400,15); x.fillText("Founder & Developer, Kodawy", 1320, 1015);
-  }
+  x.clearRect(0,0,W,H);
+  x.drawImage(im,0,0,W,H);
+  const ink = CERT_LIGHT ? "#111a33" : "#f2f4ff";
+  const nm = (u.name||"").trim() || "طالب كوداوي";
+  try{ if(document.fonts && document.fonts.load) await document.fonts.load("900 36px Amiri"); }catch(e){}
+  x.textAlign="center"; x.textBaseline="middle"; x.fillStyle=ink;
+  let fs=36;
+  for(; fs>20; fs-=2){ x.font="900 "+fs+"px Amiri, serif"; if(x.measureText(nm).width<=1160) break; }
+  x.fillText(nm, 800, 268);
+  x.textAlign="right"; x.font="800 13px Vazirmatn, sans-serif"; x.fillStyle=ink;
+  x.fillText(certSerial(u.email,c.id), 153, 1004);
+  x.fillText(certDate(u,c), 153, 1038);
 }
-let CERT_LAST = null;
-function certRender(cid){
+async function certRender(cid){
   const u=currentUser(); const c=DB.get("courses",[]).find(x=>x.id===cid);
   const cv=document.getElementById("cert-cv"); if(!cv||!u||!c) return;
-  certDrawInto(cv,u,c);
-  CERT_LAST={cv:cv, name:"kodawy-certificate-"+cid+".png"};
+  const err=document.getElementById("cert-err"); if(err) err.textContent="";
+  try{
+    await certDrawInto(cv,u,c);
+    CERT_LAST={cv:cv, name:"kodawy-"+c.id+"-certificate"+(CERT_LIGHT?"-print":"")+".png"};
+  }catch(e){
+    if(err) err.textContent="مش قادرين نحمّل صورة الشهادة دلوقتي. جرّب تحدّث الصفحة.";
+  }
 }
 function certDownload(){ if(!CERT_LAST) return; const a=document.createElement("a"); a.download=CERT_LAST.name; a.href=CERT_LAST.cv.toDataURL("image/png"); a.click(); }
+function certToggleLight(cid){
+  CERT_LIGHT=!CERT_LIGHT;
+  const b=document.getElementById("cert-lt");
+  if(b) b.textContent = CERT_LIGHT ? "رجّع النسخة الدارك 🌙" : "نسخة بيضا للطباعة ☀️";
+  certRender(cid);
+}
 function vCertificate(cid){
   const u = currentUser();
   const c = DB.get("courses",[]).find(x=>x.id===cid);
@@ -1107,11 +1044,13 @@ function vCertificate(cid){
   return `<style>@media print{ body *{visibility:hidden !important} #cert-cv{visibility:visible !important;position:fixed;top:0;left:0;width:100vw;height:auto} } @page{size:A4 landscape;margin:0}</style>
   <section class="section"><div class="container" style="text-align:center">
     <h2 style="margin-bottom:.4rem">🏆 شهادة إتمام الكورس</h2>
-    <p class="sub" style="margin-bottom:1.4rem">مبروك الإتمام! دي شهادتك الرسمية بختم كوداوي — حمّلها أو اطبعها.</p>
-    <canvas id="cert-cv" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 10px 44px #0003"></canvas>
+    <p class="sub" style="margin-bottom:1.4rem">مبروك الإتمام! دي شهادتك الرسمية من كوداوي — باسمك وباسم الكورس اللي خلّصته.</p>
+    <canvas id="cert-cv" style="max-width:100%;height:auto;border-radius:14px;box-shadow:0 18px 60px #0006"></canvas>
+    <p id="cert-err" class="sub" style="margin-top:.6rem;color:#f87171"></p>
     <div style="margin-top:1.4rem" class="no-print">
       <button class="btn btn-primary" onclick="certDownload()">حمّل شهادتك PNG ⬇️</button>
       <button class="btn btn-ghost" onclick="window.print()">اطبع أو احفظ PDF 🖨️</button>
+      <button class="btn btn-ghost" id="cert-lt" onclick="certToggleLight('${cid}')">نسخة بيضا للطباعة ☀️</button>
       <a class="btn btn-ghost" href="#/dashboard">ارجع للوحتي</a>
     </div>
     ${rateBox(cid)}
