@@ -400,6 +400,12 @@ const SEED_JAVA_V3 = { id:"java", title:"Java من الصفر للاحتراف",
   ]};
 const SEED_SQL_V3 = { id:"sql", title:"Database", desc:"داتا بيز من الأول: قاعدة البيانات، الجداول والصفوف، وقسم SQL كامل فيه أهم الأوامر: إنشاء، إضافة، استخراج، تعديل وحذف.", level:"مبتدئ", color:"#34d399", badge:"DB",
   lessons:[
+    {id:"db1", title:"مقدمة Database — الجزء الأول", type:"video", dur:"٥ دقائق", vid:"1-7-kodawy-full-db01-intro.mp4"},
+    {id:"db2", title:"إنشاء الجداول — الجزء الثاني", type:"video", dur:"٥ دقائق", vid:"2-8-kodawy-full-db02-create-table.mp4"},
+    {id:"db3", title:"إضافة البيانات — الجزء الثالث", type:"video", dur:"٥ دقائق", vid:"3-9-kodawy-full-db03-insert.mp4"},
+    {id:"db4", title:"استخراج البيانات — الجزء الرابع", type:"video", dur:"٥ دقائق", vid:"4-10-kodawy-full-db04-select.mp4"},
+    {id:"db5", title:"الترتيب والتجميع — الجزء الخامس", type:"video", dur:"٥ دقائق", vid:"5-11-kodawy-full-db05-order-group.mp4"},
+    {id:"db6", title:"تعديل وحذف البيانات — الجزء السادس", type:"video", dur:"٤ دقائق", vid:"6-12-kodawy-full-db06-update-delete.mp4"},
     {id:"s1", title:"افهم Database و SQL في ١٠ دقائق", type:"video", dur:"١٠ دقائق", yt:"lYLU4_L8ARg", desc:"افهمها ببساطة"},
     {id:"s2", title:"شرح مكتوب: إيه هي قاعدة البيانات؟", type:"article", dur:"٧ دقائق", body:"sql-intro"},
     {id:"s3", title:"إنشاء وحذف قاعدة البيانات", type:"video", dur:"١٠ دقائق", yt:"6sg90Yl01qs", desc:"Learn MySQL In Arabic — Zetawi Tech"},
@@ -417,7 +423,7 @@ function migrate3(){
   }
 }
 const STAGES_V4 = {
-  "sql": {"s1":"قسم SQL: الأساسيات","s2":"قسم SQL: الأساسيات","s3":"قسم SQL: الأوامر العملية","s4":"قسم SQL: الأوامر العملية","s5":"قسم SQL: الأوامر العملية"},
+  "sql": {"db1":"قسم SQL: الأساسيات","db2":"قسم SQL: الأساسيات","db3":"قسم SQL: الأساسيات","db4":"قسم SQL: الأوامر العملية","db5":"قسم SQL: الأوامر العملية","db6":"قسم SQL: الأوامر العملية","s1":"قسم SQL: الأساسيات","s2":"قسم SQL: الأساسيات","s3":"قسم SQL: الأوامر العملية","s4":"قسم SQL: الأوامر العملية","s5":"قسم SQL: الأوامر العملية"},
   "fundamentals": {"f1":"المرحلة ١: البداية","f2":"المرحلة ١: البداية","f3":"المرحلة ٢: القرارات والتكرار","f4":"المرحلة ٢: القرارات والتكرار","f5":"المرحلة ٣: الدوال والتطبيق","f6":"المرحلة ٣: الدوال والتطبيق"},
   "html-css": {"h1":"المرحلة ١: الأساسيات","h2":"المرحلة ١: الأساسيات","h3":"المرحلة ٢: التطبيق العملي"},
   "js": {"j1":"المرحلة ١: الأساسيات","j2":"المرحلة ١: الأساسيات","j3":"المرحلة ٢: التطبيق العملي"},
@@ -466,7 +472,13 @@ function migrate6(){
 }
 const VIDEO_MAP = {
   "js:j1": {vid:"video/1-kodawy-full-j1-if-else.mp4", dur:"١٤ دقيقة"},
-  "python:py1": {vid:"video/1-kodawy-full-python01-intro.mp4", dur:"٥ دقائق"}
+  "python:py1": {vid:"video/1-kodawy-full-python01-intro.mp4", dur:"٥ دقائق"},
+  "sql:db1": {vid:"1-7-kodawy-full-db01-intro.mp4", dur:"٥ دقائق"},
+  "sql:db2": {vid:"2-8-kodawy-full-db02-create-table.mp4", dur:"٥ دقائق"},
+  "sql:db3": {vid:"3-9-kodawy-full-db03-insert.mp4", dur:"٥ دقائق"},
+  "sql:db4": {vid:"4-10-kodawy-full-db04-select.mp4", dur:"٥ دقائق"},
+  "sql:db5": {vid:"5-11-kodawy-full-db05-order-group.mp4", dur:"٥ دقائق"},
+  "sql:db6": {vid:"6-12-kodawy-full-db06-update-delete.mp4", dur:"٤ دقائق"}
 };
 const YT_MAP = {
   "lKpGdp53jE8": {vid:"video/1-kodawy-full-v1-java-intro.mp4", dur:"١٢ دقيقة"},
@@ -514,6 +526,31 @@ migrate();
 migrate3();
 migrate4();
 migrate4();
+
+function migrate5(){
+  if(DB.get("mig5_v1")) return;
+  const DBV = [
+    {id:"db1", title:"مقدمة Database — الجزء الأول", dur:"٥ دقائق", vid:"1-7-kodawy-full-db01-intro.mp4", stage:"قسم SQL: الأساسيات"},
+    {id:"db2", title:"إنشاء الجداول — الجزء الثاني", dur:"٥ دقائق", vid:"2-8-kodawy-full-db02-create-table.mp4", stage:"قسم SQL: الأساسيات"},
+    {id:"db3", title:"إضافة البيانات — الجزء الثالث", dur:"٥ دقائق", vid:"3-9-kodawy-full-db03-insert.mp4", stage:"قسم SQL: الأساسيات"},
+    {id:"db4", title:"استخراج البيانات — الجزء الرابع", dur:"٥ دقائق", vid:"4-10-kodawy-full-db04-select.mp4", stage:"قسم SQL: الأوامر العملية"},
+    {id:"db5", title:"الترتيب والتجميع — الجزء الخامس", dur:"٥ دقائق", vid:"5-11-kodawy-full-db05-order-group.mp4", stage:"قسم SQL: الأوامر العملية"},
+    {id:"db6", title:"تعديل وحذف البيانات — الجزء السادس", dur:"٤ دقائق", vid:"6-12-kodawy-full-db06-update-delete.mp4", stage:"قسم SQL: الأوامر العملية"}
+  ];
+  let courses = DB.get("courses", []);
+  let ch = false;
+  courses.forEach(c=>{
+    if(c.id!=="sql" || !c.lessons) return;
+    DBV.forEach((L,i)=>{
+      if(!c.lessons.some(l=>l.id===L.id)){ c.lessons.splice(i,0, Object.assign({type:"video"}, L)); ch = true; }
+    });
+    c.lessons.sort((a,b)=>{ const i=DBV.findIndex(x=>x.id===a.id), j=DBV.findIndex(x=>x.id===b.id); return (i<0?999:i)-(j<0?999:j); });
+    ch = true;
+  });
+  if(ch) DB.set("courses", courses);
+  DB.set("mig5_v1", true);
+}
+migrate5();
 migrate6();
 applyVideos();
 </script>
@@ -770,7 +807,7 @@ function runCode(){
   const doc = `<!DOCTYPE html><html><head><style>${edCode.css||""}</style></head><body>${edCode.html||""}
 <script>(function(){const send=(a)=>parent.postMessage({kodawyLog:a},"*");
 const cl=console.log;console.log=function(){send([].join.call(arguments," "));cl.apply(console,arguments)};
-window.onerror=(m)=>send("خطأ: "+m);try{${edCode.js||""}}catch(e){send("خطأ: "+e.message)}})();<\/script><script>window.addEventListener("load",function(){setTimeout(function(){var m=(location.search.match(/shot=([\w-]+)/)||[])[1];if(m){var el=document.getElementById(m);if(el)el.scrollIntoView({block:"center"});}},900);});</script>
+window.onerror=(m)=>send("خطأ: "+m);try{${edCode.js||""}}catch(e){send("خطأ: "+e.message)}})();<\/script><script>window.addEventListener("load",function(){setTimeout(function(){var m=(location.search.match(/shot=([\w-]+)/)||[])[1];if(m){var el=document.getElementById(m);if(el)el.scrollIntoView({block:"center"});}},900);});<\/script>
 </body></html>`;
   frame.srcdoc = doc;
   if(out) out.textContent = "// شغّال...";
