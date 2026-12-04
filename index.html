@@ -421,10 +421,10 @@ const STAGES_V4 = {
   "fundamentals": {"f1":"المرحلة ١: البداية","f2":"المرحلة ١: البداية","f3":"المرحلة ٢: القرارات والتكرار","f4":"المرحلة ٢: القرارات والتكرار","f5":"المرحلة ٣: الدوال والتطبيق","f6":"المرحلة ٣: الدوال والتطبيق"},
   "html-css": {"h1":"المرحلة ١: الأساسيات","h2":"المرحلة ١: الأساسيات","h3":"المرحلة ٢: التطبيق العملي"},
   "js": {"j1":"المرحلة ١: الأساسيات","j2":"المرحلة ١: الأساسيات","j3":"المرحلة ٢: التطبيق العملي"},
-  "python": {"p2":"المرحلة ١: الأساسيات","p3":"المرحلة ١: الأساسيات","p1":"المرحلة ٢: المشروع العملي"},
+  "python": {"py1":"المرحلة ١: الأساسيات","p2":"المرحلة ١: الأساسيات","p3":"المرحلة ١: الأساسيات","p1":"المرحلة ٢: المشروع العملي"},
   "sql2": {}
 };
-const ORDER_V4 = {"python":["p2","p3","p1"]};
+const ORDER_V4 = {"python":["py1","p2","p3","p1"]};
 function migrate4(){
   if(!DB.get("seeded_v4")){
     const courses = DB.get("courses", []);
@@ -486,7 +486,7 @@ function applyVideos(){
   if(changed) DB.set("courses", courses);
 }
 function migrate4(){
-  if(DB.get("mig4_v1")) return;
+  if(DB.get("mig4_v2")) return;
   let courses = DB.get("courses", []);
   let ch = false;
   courses.forEach(c=>{
@@ -500,8 +500,14 @@ function migrate4(){
       ch = true;
     }
   });
+  courses.forEach(c=>{
+    const sm = STAGES_V4[c.id];
+    if(sm) c.lessons.forEach(l=>{ if(sm[l.id] && l.stage!==sm[l.id]){ l.stage = sm[l.id]; ch = true; } });
+    const ord = ORDER_V4[c.id];
+    if(ord) c.lessons.sort((a,b)=>{ const i=ord.indexOf(a.id), j=ord.indexOf(b.id); return (i<0?999:i)-(j<0?999:j); });
+  });
   if(ch) DB.set("courses", courses);
-  DB.set("mig4_v1", true);
+  DB.set("mig4_v2", true);
 }
 seed();
 migrate();
