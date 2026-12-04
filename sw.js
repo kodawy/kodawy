@@ -1,34 +1,62 @@
-const CACHE = "kodawy-v16";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "kodawy-v17";
+const SHELL = [
+  "./",
+  "index.html",
+  "manifest.webmanifest",
+  "fonts.css",
+  "vaz-arabic.woff2",
+  "vaz-latin.woff2",
+  "icon-192.png",
+  "icon-512.png"
+];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => fetch(new Request(a, { cache: "reload" })).then(r => r.ok ? c.put(a, r) : null).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(SHELL.map(a => c.add(new Request(a)).catch(() => null)));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
+const MEDIA = /\.(mp4|m4v|webm|mov|apk|mp3|m4a)$/i;
+const STATIC = /\.(js|css|png|jpg|jpeg|svg|webmanifest|ico|woff2?|ttf)$/i;
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (e.request.headers.has("range")) return;
-  if (/\.(mp4|webm|mov|apk)$/i.test(url.pathname)) return;
-  const isNav = e.request.mode === "navigate";
-  const isStatic = /\.(js|css|png|jpg|jpeg|svg|webmanifest|ico)$/i.test(url.pathname) || isNav;
-  e.respondWith(
-    fetch(new Request(e.request, { cache: "no-cache" })).then(resp => {
+  if (req.headers.has("range")) return;
+  if (MEDIA.test(url.pathname)) return;
+  if (req.mode === "navigate") {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
       try {
-        const len = parseInt(resp.headers.get("content-length") || "0", 10);
-        const small = len === 0 ? isStatic : len < 1048576;
-        if (resp && resp.ok && isStatic && small) {
-          const copy = resp.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-        }
-      } catch (err) {}
-      return resp;
-    }).catch(() => caches.match(e.request).then(hit => {
+        const fresh = await Promise.race([
+          fetch(req),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2500))
+        ]);
+        if (fresh && fresh.ok) c.put("index.html", fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (err) {
+        return (await c.match("index.html")) || (await c.match("./")) || Response.error();
+      }
+    })());
+    return;
+  }
+  if (STATIC.test(url.pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const hit = await c.match(req);
       if (hit) return hit;
-      if (isNav) return caches.match("index.html");
-      return Response.error();
-    }))
-  );
+      try {
+        const res = await fetch(req);
+        const len = parseInt(res.headers.get("content-length") || "0", 10);
+        if (res && res.ok && (len === 0 || len < 1048576)) c.put(req, res.clone()).catch(() => {});
+        return res;
+      } catch (err) { return Response.error(); }
+    })());
+  }
 });
