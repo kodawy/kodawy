@@ -87,6 +87,7 @@ button.card:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 .card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(124,92,255,.12);margin-bottom:1rem;font-size:1.4rem}
 .card h3{font-size:1.15rem;margin-bottom:.4rem}
 .card p{color:var(--muted);font-size:.95rem}
+/* ===== Light lesson rows (preview) ===== */
 /* ===== Course cards ===== */
 .course-card{display:flex;flex-direction:column;gap:.8rem}
 .course-top{display:flex;align-items:center;gap:.9rem}
@@ -240,6 +241,22 @@ body.offline #offline-bar{display:block}
 .su-bar div{height:100%;width:0;border-radius:99px;background:#f87171;transition:.2s}
 #su-btn[disabled]{opacity:.45;cursor:not-allowed}
 .su-priv{display:flex;gap:.6rem;align-items:flex-start;text-align:right;margin-top:1rem;padding:.8rem 1rem;border-radius:12px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.25);font-size:.8rem;line-height:1.8;color:var(--muted)}
+.lesson-row{background:linear-gradient(160deg,#f8faff,#e8eefc);border-color:#dbe2f6;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.lesson-row:hover{border-color:var(--violet);background:linear-gradient(160deg,#ffffff,#eef2ff)}
+.lesson-row .lt b{color:#0b0f1a}
+.lesson-row .lt small{color:#46516e}
+.lesson-row .num{background:#e2e8fb;color:#0b0f1a}
+.lesson-row .done-badge{background:rgba(16,185,129,.18);color:#047857}
+.lesson-type{background:#e2e8fb;color:#0e7490;border:1px solid #d7ddef;font-weight:700}
+/* ===== Light course cards ===== */
+.course-card{background:linear-gradient(160deg,#f8faff,#e8eefc)!important;border:1px solid #dbe2f6!important;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.course-card:hover{background:linear-gradient(160deg,#ffffff,#eef2ff)!important;border-color:#7c5cff!important}
+.course-card h3{color:#0b0f1a!important}
+.course-card p{color:#46516e!important}
+.course-card .course-meta{color:#46516e!important}
+.course-card .btn-ghost{color:#0b0f1a!important;border-color:#c9d3ee!important;background:#fff!important}
+.course-card .tag{background:#e2e8fb!important;color:#0e7490!important;border:1px solid #d7ddef!important;font-weight:700}
+html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -282,6 +299,7 @@ const SEED_COURSES = [
     ]},
   { id:"python", title:"Python للمبتدئين", desc:"لغة سهلة وقوية: الأساسيات، القوائم، وبناء تطبيق مهام كامل.", level:"مبتدئ", color:"#22d3ee", badge:"Py",
     lessons:[
+      {id:"py1", title:"مقدمة بايثون — الجزء الأول", type:"video", dur:"٥ دقائق", vid:"video/1-kodawy-full-python01-intro.mp4"},
       {id:"p1", title:"مشروع: تطبيق المهام ببايثون", type:"video", dur:"٢٥ دقيقة", yt:"xNm6y8SYcs4", desc:"بناء تطبيق المهام بلغة بايثون — Codezilla"},
       {id:"p2", title:"شرح مكتوب: أول برنامج بايثون", type:"article", dur:"٧ دقائق", body:"py-first"}
     ]}
@@ -380,7 +398,7 @@ const SEED_JAVA_V3 = { id:"java", title:"Java من الصفر للاحتراف",
     {id:"v5", stage:"المرحلة ٣: الكورس الشامل والخطوة الجاية", title:"كورس الجافا الكامل: ٢١ ساعة من الصفر للاحتراف", type:"video", dur:"٢١ ساعة", yt:"bF79P8fvhbs", desc:"كورس الجافا الكامل بالعربي"},
     {id:"v6", stage:"المرحلة ٣: الكورس الشامل والخطوة الجاية", title:"إزاي تكمل بعد الكورس؟", type:"article", dur:"٥ دقائق", body:"java-next"}
   ]};
-const SEED_SQL_V3 = { id:"sql", title:"قواعد البيانات و SQL", desc:"إيه هي قاعدة البيانات، الجداول والصفوف، وأهم أوامر SQL: إنشاء، إضافة، استخراج، تعديل وحذف.", level:"مبتدئ", color:"#34d399", badge:"DB",
+const SEED_SQL_V3 = { id:"sql", title:"Database", desc:"داتا بيز من الأول: قاعدة البيانات، الجداول والصفوف، وقسم SQL كامل فيه أهم الأوامر: إنشاء، إضافة، استخراج، تعديل وحذف.", level:"مبتدئ", color:"#34d399", badge:"DB",
   lessons:[
     {id:"s1", title:"افهم Database و SQL في ١٠ دقائق", type:"video", dur:"١٠ دقائق", yt:"lYLU4_L8ARg", desc:"افهمها ببساطة"},
     {id:"s2", title:"شرح مكتوب: إيه هي قاعدة البيانات؟", type:"article", dur:"٧ دقائق", body:"sql-intro"},
@@ -399,11 +417,12 @@ function migrate3(){
   }
 }
 const STAGES_V4 = {
+  "sql": {"s1":"قسم SQL: الأساسيات","s2":"قسم SQL: الأساسيات","s3":"قسم SQL: الأوامر العملية","s4":"قسم SQL: الأوامر العملية","s5":"قسم SQL: الأوامر العملية"},
   "fundamentals": {"f1":"المرحلة ١: البداية","f2":"المرحلة ١: البداية","f3":"المرحلة ٢: القرارات والتكرار","f4":"المرحلة ٢: القرارات والتكرار","f5":"المرحلة ٣: الدوال والتطبيق","f6":"المرحلة ٣: الدوال والتطبيق"},
   "html-css": {"h1":"المرحلة ١: الأساسيات","h2":"المرحلة ١: الأساسيات","h3":"المرحلة ٢: التطبيق العملي"},
   "js": {"j1":"المرحلة ١: الأساسيات","j2":"المرحلة ١: الأساسيات","j3":"المرحلة ٢: التطبيق العملي"},
   "python": {"p2":"المرحلة ١: الأساسيات","p3":"المرحلة ١: الأساسيات","p1":"المرحلة ٢: المشروع العملي"},
-  "sql": {"s1":"المرحلة ١: المفاهيم","s2":"المرحلة ١: المفاهيم","s3":"المرحلة ٢: الأوامر العملية","s4":"المرحلة ٢: الأوامر العملية","s5":"المرحلة ٢: الأوامر العملية"}
+  "sql2": {}
 };
 const ORDER_V4 = {"python":["p2","p3","p1"]};
 function migrate4(){
@@ -446,7 +465,8 @@ function migrate6(){
   }
 }
 const VIDEO_MAP = {
-  "js:j1": {vid:"video/1-kodawy-full-j1-if-else.mp4", dur:"١٤ دقيقة"}
+  "js:j1": {vid:"video/1-kodawy-full-j1-if-else.mp4", dur:"١٤ دقيقة"},
+  "python:py1": {vid:"video/1-kodawy-full-python01-intro.mp4", dur:"٥ دقائق"}
 };
 const YT_MAP = {
   "lKpGdp53jE8": {vid:"video/1-kodawy-full-v1-java-intro.mp4", dur:"١٢ دقيقة"},
@@ -465,9 +485,28 @@ function applyVideos(){
   }));
   if(changed) DB.set("courses", courses);
 }
+function migrate4(){
+  if(DB.get("mig4_v1")) return;
+  let courses = DB.get("courses", []);
+  let ch = false;
+  courses.forEach(c=>{
+    if(c.id==="sql" && c.title!=="Database"){
+      c.title = "Database";
+      c.desc = "داتا بيز من الأول: قاعدة البيانات، الجداول والصفوف، وقسم SQL كامل فيه أهم الأوامر: إنشاء، إضافة، استخراج، تعديل وحذف.";
+      ch = true;
+    }
+    if(c.id==="python" && c.lessons && !c.lessons.some(l=>l.id==="py1")){
+      c.lessons.unshift({id:"py1", title:"مقدمة بايثون — الجزء الأول", type:"video", dur:"٥ دقائق", vid:"video/1-kodawy-full-python01-intro.mp4"});
+      ch = true;
+    }
+  });
+  if(ch) DB.set("courses", courses);
+  DB.set("mig4_v1", true);
+}
 seed();
 migrate();
 migrate3();
+migrate4();
 migrate4();
 migrate6();
 applyVideos();
@@ -568,7 +607,7 @@ function vLanding(){
       </div>
     </div>
   </div></section>
-  <section class="section"><div class="container">
+  <section class="section" id="contact-sec"><div class="container">
     <h2>تواصل معانا</h2><p class="sub">عندك سؤال أو اقتراح لدرس جديد؟ كلمنا على طول.</p>
     <div class="card" style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;max-width:640px">
       <div class="avatar">K</div>
@@ -725,7 +764,8 @@ function runCode(){
   const doc = `<!DOCTYPE html><html><head><style>${edCode.css||""}</style></head><body>${edCode.html||""}
 <script>(function(){const send=(a)=>parent.postMessage({kodawyLog:a},"*");
 const cl=console.log;console.log=function(){send([].join.call(arguments," "));cl.apply(console,arguments)};
-window.onerror=(m)=>send("خطأ: "+m);try{${edCode.js||""}}catch(e){send("خطأ: "+e.message)}})();<\/script></body></html>`;
+window.onerror=(m)=>send("خطأ: "+m);try{${edCode.js||""}}catch(e){send("خطأ: "+e.message)}})();<\/script><script>window.addEventListener("load",function(){setTimeout(function(){var m=(location.search.match(/shot=([\w-]+)/)||[])[1];if(m){var el=document.getElementById(m);if(el)el.scrollIntoView({block:"center"});}},900);});</script>
+</body></html>`;
   frame.srcdoc = doc;
   if(out) out.textContent = "// شغّال...";
   window._edLogs = [];
@@ -1228,7 +1268,7 @@ render();
 
 <script>
 /* ================= Kodi AI assistant ================= */
-const KODI = { name:"كودي", key:"proxy", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxPerDay:30 };
+const KODI = { name:"كودي", key:"proxy", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxFree:50, maxQuiz:25, maxPerDay:50 };
 let kodiMode = "free", kodiCtx = null, kodiBusy = false;
 const kodiKeyName = () => kodiMode==="quiz" ? "chat_quiz" : "chat_free";
 const kodiStore = () => DB.get(kodiKeyName(), []);
@@ -1362,8 +1402,19 @@ ${kodiVideoList()}
 ١٠. ممنوع تمامًا تكتب جملة زي (يلا نرجع لموضوعنا) أو أي دعوة للرجوع للموضوع جوه إجابة سؤال عن البرمجة أو الكورسات — الجملة دي للسؤال اللي بره البرمجة بس، ولو السؤال برمجي اقفل الإجابة على طول.`;
 }
 
-function kodiQuotaOk(){ const q=DB.get("chat_quota",{d:"",n:0}); return q.d!==new Date().toISOString().slice(0,10) || q.n<KODI.maxPerDay; }
-function kodiQuotaBump(){ const t=new Date().toISOString().slice(0,10); const q=DB.get("chat_quota",{d:t,n:0}); DB.set("chat_quota",{d:t,n:(q.d===t?q.n:0)+1}); }
+function kodiToday(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function kodiQuotaStore(){ return kodiMode==="quiz" ? "chat_quota_quiz" : "chat_quota_free"; }
+function kodiQuotaLimit(){ return kodiMode==="quiz" ? KODI.maxQuiz : KODI.maxFree; }
+function kodiQuotaOk(){ const q=DB.get(kodiQuotaStore(),{d:"",n:0}); return q.d!==kodiToday() || q.n<kodiQuotaLimit(); }
+function kodiQuotaBump(){ const t=kodiToday(); const k=kodiQuotaStore(); const q=DB.get(k,{d:t,n:0}); DB.set(k,{d:t,n:(q.d===t?q.n:0)+1}); }
+function kodiQuotaMsg(){ return kodiMode==="quiz"
+  ? `خلصت فرصك النهاردة في كودي (${KODI.maxQuiz} سؤال لكل درس في اليوم). هرجعلك بكرة إن شاء الله.`
+  : `خلصت فرصك النهاردة (${KODI.maxFree} سؤال في اليوم). هرجعلك بكرة إن شاء الله.`; }
+function kodiBusyMsg(){ return "كودي مشغول شوية دلوقتي. جرب تاني بعد دقيقة، ولو فضل مشغول جرّب بعد شوية."; }
+function kodiHash(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return h; }
+function kodiCacheKey(t){ const scope = kodiMode==="quiz" ? ("q:"+(kodiCtx?kodiCtx.cid+"/"+kodiCtx.lid:"")) : "f"; return "kc_"+Math.abs(kodiHash(scope+"|"+String(t).toLowerCase().trim())).toString(36); }
+function kodiCacheGet(t){ try{ const o=DB.get(kodiCacheKey(t),null); if(!o||!o.a) return null; if(Date.now()-(o.ts||0)>7*864e5) return null; return o.a; }catch(e){ return null; } }
+function kodiCacheSet(t,a){ try{ if(!a||a.length<24) return; DB.set(kodiCacheKey(t),{a:a,ts:Date.now()}); }catch(e){} }
 
 function kodiOpen(mode,ctx){
   kodiMode = mode||"free"; kodiCtx = ctx||null;
@@ -1405,13 +1456,14 @@ async function kodiSend(kickoff){
   const txt = kickoff ? "" : inp.value.trim();
   if(!kickoff && !txt) return;
   if(kodiBusy) return;
-  if(!kickoff && !kodiQuotaOk()){ kodiPush("a","وصلت للحد اليومي (٣٠ رسالة). نكمل بكرة إن شاء الله."); return; }
+  if(!kickoff && !kodiQuotaOk()){ kodiPush("a",kodiQuotaMsg()); return; }
   if(!kickoff){
     const vr = kodiVideoReply(txt);
     if(vr){ kodiPush("u",txt); inp.value="";
       kodiPush("a", `أكيد! ده فيديو "${vr.l}" من كورس "${vr.c}":\nhttps://kodawy.github.io/kodawy/#/lesson/${vr.cid}/${vr.lid}\n\nلو حابب أشرحلك النقطة دي بالكلام كمان، اسألني.`);
       return; }
   }
+  if(!kickoff){ const hit=kodiCacheGet(txt); if(hit){ kodiPush("u",txt); inp.value=""; kodiPush("a",hit); return; } }
   if(!kickoff){ kodiPush("u",txt); kodiQuotaBump(); inp.value=""; }
   if(!KODI.key){
     if(!kickoff) setTimeout(()=>kodiPush("a","لسه بيتم تفعيلي رسمي، قريب جدًا هرد عليك بإجابات كاملة."),400);
@@ -1420,22 +1472,22 @@ async function kodiSend(kickoff){
   kodiBusy = true; kodiRenderAll();
   const hist = kodiStore().slice(-12).map(x=>({role:x.r==="u"?"user":"model",parts:[{text:x.t}]}));
   if(kickoff) hist.push({role:"user",parts:[{text:"(ابدأ اختبار الفهم بأول سؤال قصير)"}]});
-  let reply = null;
+  let reply = null, saw429 = false, netErr = false;
   for(const model of KODI.models){
     try{
       const res = await fetch(STATS_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
         body:JSON.stringify({t:"kodi",m:model,dev:(typeof devId==="function"?devId():""),s:kodiSys(),c:hist})
       });
       let pj=null; try{ pj=await res.clone().json(); }catch(_){ }
-      if(pj&&pj.code===429){ reply="زحمة شوية النهاردة، وصلنا لحد الاستخدام المجاني. جرب تاني بعد شوية أو بكرة."; break; }
+      if(pj&&pj.code===429){ saw429 = true; continue; }
       if(!pj||!pj.ok){ continue; }
       reply = (pj.text||"").trim()||null;
       if(reply) break;
-    }catch(e){ break; }
+    }catch(e){ netErr = true; break; }
   }
   kodiBusy = false;
-  if(reply) reply = reply.replace(/^\s*\d{1,3}\s*\n+/,"").trim() || reply;
-  kodiPush("a", reply || "معلش، حصلت مشكلة في الاتصال. جرب تاني كده.");
+  if(reply){ reply = reply.replace(/^\s*\d{1,3}\s*\n+/,"").trim() || reply; if(!kickoff) kodiCacheSet(txt, reply); }
+  kodiPush("a", reply || (saw429 ? kodiBusyMsg() : "معلش، حصلت مشكلة في الاتصال. جرب تاني كده."));
 }
 (function(){
   const fab = document.createElement("button");
