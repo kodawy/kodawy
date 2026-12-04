@@ -9,9 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="كوداوي">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Kodawy | كوداوي — اتعلم برمجة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%237c5cff"/><stop offset="1" stop-color="%2322d3ee"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(%23g)"/><text x="32" y="42" font-family="monospace" font-size="26" font-weight="bold" fill="white" text-anchor="middle">&lt;/&gt;</text></svg>'>
 <style>
 :root{
@@ -188,7 +186,7 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .pill-user{display:flex;align-items:center;gap:.5rem;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:.3rem .9rem;font-size:.9rem;font-weight:700}
 /* ===== Offline & PWA ===== */
 #offline-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:#451a1a;color:#fecaca;text-align:center;padding:.6rem 1rem;font-size:.9rem;border-top:1px solid #7f1d1d}
-body.offline #offline-bar{display:block}
+body.offline #offline-bar{display:block}body.offline{padding-bottom:3.6rem}body.offline .kodi-fab{bottom:calc(20px + 3.3rem)}
 .offline-note{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:2.5rem 1.5rem;text-align:center;color:var(--muted);margin-bottom:1rem;line-height:2}
 .offline-note b{color:var(--text)}
 #install-btn{display:none;background:var(--card2);border:1px solid var(--line);color:var(--cyan);border-radius:10px;padding:.35rem .8rem;font-size:.85rem;font-weight:700}
@@ -733,7 +731,7 @@ function vLesson(cid,lid){
   const u = currentUser();
   const done = u && (progressOf(u.email)[cid]||[]).includes(lid);
   let body = "";
-  const vidHtml = l.vid ? `<div class="video-wrap"><video src="${esc(l.vid)}" controls playsinline preload="none" title="${esc(l.title)}"></video></div>` : "";
+  const vidHtml = l.vid ? (navigator.onLine ? `<div class="video-wrap"><video src="${esc(l.vid)}" controls playsinline preload="none" title="${esc(l.title)}"></video></div>` : `<div class="offline-note">📴 <b>الفيديو ده محتاج إنترنت عشان يشتغل.</b><br>الدرس المكتوب والتمارين شغالين offline عادي — افتح الفيديو أول ما النت يرجع.</div>`) : "";
   if(l.type==="video"){
     body = l.vid
       ? vidHtml
@@ -1494,7 +1492,8 @@ function kodiRenderAll(){
   const md = document.getElementById("kodi-mode");
   if(md) md.textContent = kodiMode==="quiz" ? `Understanding check: ${kodiLessonTitle()}` : "Ask me anything";
 }
-async function kodiSend(kickoff){
+async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi محتاج إنترنت عشان يرد. الدروس والتمارين شغالة offline عادي."); return; }
+  
   const inp = document.getElementById("kodi-in");
   const txt = kickoff ? "" : inp.value.trim();
   if(!kickoff && !txt) return;
@@ -1554,5 +1553,36 @@ async function kodiSend(kickoff){
 })();
 </script>
 
+<script>
+(function(){
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if(!isIOS) return;
+  if(localStorage.getItem("kodawy_ios_skip") === "1") return;
+  var d = document.createElement("div");
+  d.id = "ios-note";
+  d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0b0f1a;color:#e9eefc;overflow:auto;padding:1.4rem 1rem 2rem;direction:rtl;font-family:inherit;display:flex;align-items:center;justify-content:center";
+  d.innerHTML = '<div style="width:100%;max-width:430px">'
+    + '<div style="text-align:center;margin-bottom:1.3rem">'
+    +   '<div style="font-size:2.2rem;margin-bottom:.5rem">📱</div>'
+    +   '<h2 style="font-size:1.3rem;margin-bottom:.7rem">كوداوي على الآيفون — قريبًا</h2>'
+    +   '<p style="color:#9fb0d0;line-height:1.95;font-size:.95rem">التطبيق حاليًا لأجهزة أندرويد بس. كلّم باشمهندس كريم أحمد على واتساب وهيعرفك أول ما النسخة تشتغل على الآيفون.</p>'
+    + '</div>'
+    + '<div class="card" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.1rem">'
+    +   '<div class="avatar">ك</div>'
+    +   '<div style="flex:1;min-width:150px">'
+    +     '<h3 style="margin:0;font-size:1.02rem;text-align:right" dir="ltr">Eng. Kareem Ahmed</h3>'
+    +     '<p style="margin:.2rem 0 0;color:#c7d2ea;font-size:.88rem">باشمهندس كريم أحمد · مؤسس ومطوّر منصة كوداوي</p>'
+    +     '<p style="margin:.4rem 0 0"><a href="tel:+201093370905" dir="ltr" style="color:var(--cyan);font-weight:700;font-size:.95rem">+20 109 337 0905</a></p>'
+    +   '</div>'
+    +   '<a class="btn btn-primary" href="https://wa.me/201093370905" target="_blank" rel="noopener" style="width:100%;text-align:center">تواصل واتساب 💬</a>'
+    + '</div>'
+    + '<div style="text-align:center;margin-top:1.3rem"><a href="#" id="ios-continue" style="color:#22d3ee;font-size:.9rem">أكمل في المتصفح</a></div>'
+    + '</div>';
+  document.body.appendChild(d);
+  document.getElementById("ios-continue").addEventListener("click", function(ev){
+    ev.preventDefault(); localStorage.setItem("kodawy_ios_skip","1"); d.remove();
+  });
+})();
+</script>
 </body>
 </html>
