@@ -733,7 +733,7 @@ function vLesson(cid,lid){
   const u = currentUser();
   const done = u && (progressOf(u.email)[cid]||[]).includes(lid);
   let body = "";
-  const vidHtml = l.vid ? `<div class="video-wrap"><video src="${esc(l.vid)}" controls playsinline preload="metadata" title="${esc(l.title)}"></video></div>` : "";
+  const vidHtml = l.vid ? `<div class="video-wrap"><video src="${esc(l.vid)}" controls playsinline preload="none" title="${esc(l.title)}"></video></div>` : "";
   if(l.type==="video"){
     body = l.vid
       ? vidHtml
