@@ -67,16 +67,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--violet);outline-
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;transition:.15s}
 .card.hover:hover{transform:translateY(-4px);border-color:var(--violet)}
 button.card{font:inherit;color:inherit;text-align:inherit;width:100%;cursor:pointer;display:block}
+.card.feature{background:linear-gradient(160deg,#1f2a4e,#171f3a);border-color:#35426e}
+.card.feature:hover{background:linear-gradient(160deg,#26325a,#1b2440);border-color:var(--violet)}
+.card.feature h3{color:#ffffff}
+.card.feature p{color:#ccd6f0}
+.card.feature .pv-hint{color:#67e8f9}
 button.card:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 .pv-hint{display:inline-block;margin-top:.7rem;font-size:.85rem;font-weight:700;color:var(--cyan);opacity:.85}
 .pv-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(4,7,15,.78);backdrop-filter:blur(6px)}
 .pv-modal.on{display:flex}
-.pv-box{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.1rem;max-width:980px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px #000a}
-.pv-box h3{font-size:1.15rem;margin-bottom:.2rem}
-.pv-box p#pv-sub{color:var(--muted);font-size:.92rem;margin-bottom:.8rem}
+.pv-box{position:relative;background:linear-gradient(165deg,#202b52,#18213c);border:1px solid #3d4c7c;border-radius:18px;padding:1.1rem;max-width:980px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.pv-box h3{font-size:1.15rem;margin-bottom:.2rem;color:#ffffff}
+.pv-box p#pv-sub{color:#cfd9f2;font-size:.92rem;margin-bottom:.8rem}
 .pv-shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
 .pv-shot img{display:block;width:100%;height:auto}
-.pv-x{position:absolute;top:.6rem;left:.6rem;width:34px;height:34px;border-radius:10px;background:var(--card2);color:var(--text);font-size:1rem;border:1px solid var(--line)}
+.pv-x{position:absolute;top:.6rem;left:.6rem;width:34px;height:34px;border-radius:10px;background:#2b3866;color:#ffffff;font-size:1rem;border:1px solid #46578c}
 .pv-cta{display:flex;justify-content:center;margin-top:.9rem}
 @media(max-width:600px){.pv-box{max-height:88vh}.pv-box h3{font-size:1rem}}
 .card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(124,92,255,.12);margin-bottom:1rem;font-size:1.4rem}
