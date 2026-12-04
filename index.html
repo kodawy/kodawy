@@ -66,6 +66,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--violet);outline-
 .grid-2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;transition:.15s}
 .card.hover:hover{transform:translateY(-4px);border-color:var(--violet)}
+button.card{font:inherit;color:inherit;text-align:inherit;width:100%;cursor:pointer;display:block}
+button.card:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.pv-hint{display:inline-block;margin-top:.7rem;font-size:.85rem;font-weight:700;color:var(--cyan);opacity:.85}
+.pv-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(4,7,15,.78);backdrop-filter:blur(6px)}
+.pv-modal.on{display:flex}
+.pv-box{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.1rem;max-width:980px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.pv-box h3{font-size:1.15rem;margin-bottom:.2rem}
+.pv-box p#pv-sub{color:var(--muted);font-size:.92rem;margin-bottom:.8rem}
+.pv-shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
+.pv-shot img{display:block;width:100%;height:auto}
+.pv-x{position:absolute;top:.6rem;left:.6rem;width:34px;height:34px;border-radius:10px;background:var(--card2);color:var(--text);font-size:1rem;border:1px solid var(--line)}
+.pv-cta{display:flex;justify-content:center;margin-top:.9rem}
+@media(max-width:600px){.pv-box{max-height:88vh}.pv-box h3{font-size:1rem}}
 .card .icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(124,92,255,.12);margin-bottom:1rem;font-size:1.4rem}
 .card h3{font-size:1.15rem;margin-bottom:.4rem}
 .card p{color:var(--muted);font-size:.95rem}
@@ -533,12 +546,21 @@ function vLanding(){
   <section class="section"><div class="container">
     <h2>ليه كوداوي؟</h2><p class="sub">كل اللي محتاجه عشان تبدأ مشوارك في البرمجة في مكان واحد.</p>
     <div class="grid grid-3">
-      <div class="card hover"><div class="icon">🎬</div><h3>دروس فيديو وشرح مكتوب</h3><p>كل درس بالفيديو ومعاه شرح مكتوب ترجعله في أي وقت.</p></div>
-      <div class="card hover"><div class="icon">⚡</div><h3>محرر أكواد مباشر</h3><p>اكتب وجرب HTML و CSS و JavaScript من غير ما تنزل أي برنامج.</p></div>
-      <div class="card hover"><div class="icon">📈</div><h3>تتبع تقدمك</h3><p>اعرف وصلت لفين في كل دورة، وكامل درس ورا درس.</p></div>
-      <div class="card hover"><div class="icon">🏆</div><h3>شهادات إتمام</h3><p>خلّص كل دروس الدورة وخد شهادة باسمك تفتخر بيها.</p></div>
-      <div class="card hover"><div class="icon">🛠️</div><h3>مشاريع عملية</h3><p>طبّق اللي اتعلمته في مشاريع حقيقية تضيفها لشغلك.</p></div>
-      <div class="card hover"><div class="icon">👨‍🏫</div><h3>لوحة تحكم للمدرس</h3><p>أضف دروس وفيديوهات ومشاريع جديدة وتابع تقدم المستخدمين.</p></div>
+      <button type="button" class="card hover feature" onclick="openPreview('lessons')"><div class="icon">🎬</div><h3>دروس فيديو وشرح مكتوب</h3><p>كل درس بالفيديو ومعاه شرح مكتوب ترجعله في أي وقت.</p><span class="pv-hint">شوف معاينة 👁️</span></button>
+      <button type="button" class="card hover feature" onclick="openPreview('editor')"><div class="icon">⚡</div><h3>محرر أكواد مباشر</h3><p>اكتب وجرب HTML و CSS و JavaScript من غير ما تنزل أي برنامج.</p><span class="pv-hint">شوف معاينة 👁️</span></button>
+      <button type="button" class="card hover feature" onclick="openPreview('progress')"><div class="icon">📈</div><h3>تتبع تقدمك</h3><p>اعرف وصلت لفين في كل دورة، وكامل درس ورا درس.</p><span class="pv-hint">شوف معاينة 👁️</span></button>
+      <button type="button" class="card hover feature" onclick="openPreview('certs')"><div class="icon">🏆</div><h3>شهادات إتمام</h3><p>خلّص كل دروس الدورة وخد شهادة باسمك تفتخر بيها.</p><span class="pv-hint">شوف معاينة 👁️</span></button>
+      <button type="button" class="card hover feature" onclick="openPreview('projects')"><div class="icon">🛠️</div><h3>مشاريع عملية</h3><p>طبّق اللي اتعلمته في مشاريع حقيقية تضيفها لشغلك.</p><span class="pv-hint">شوف معاينة 👁️</span></button>
+      <button type="button" class="card hover feature" onclick="openPreview('admin')"><div class="icon">👨‍🏫</div><h3>لوحة تحكم للمدرس</h3><p>أضف دروس وفيديوهات ومشاريع جديدة وتابع تقدم المستخدمين.</p><span class="pv-hint">شوف معاينة 👁️</span></button>
+    </div>
+    <div class="pv-modal" id="pv-modal" onclick="if(event.target===this)closePreview()">
+      <div class="pv-box" role="dialog" aria-modal="true" aria-labelledby="pv-title">
+        <button type="button" class="pv-x" onclick="closePreview()" aria-label="اقفل المعاينة">✕</button>
+        <h3 id="pv-title"></h3>
+        <p id="pv-sub"></p>
+        <div class="pv-shot"><img id="pv-img" alt="" loading="lazy"></div>
+        <div class="pv-cta"><a class="btn btn-primary" id="pv-go" href="#/courses">ادخل على الكورسات وابدأ</a></div>
+      </div>
     </div>
   </div></section>
   <section class="section"><div class="container">
@@ -1133,6 +1155,33 @@ function addProject(){
   projects.push({id:"pr"+Date.now(), title, desc, course});
   DB.set("projects",projects); toast("اتضاف المشروع ✓"); render();
 }
+/* ================= Feature previews ================= */
+const PREVIEWS = {
+  lessons:{t:"دروس فيديو وشرح مكتوب", s:"كل درس فيديو معاه شرح مكتوب، وبتقدر ترجعله في أي وقت.", img:"preview/p1.png", go:"#/courses", btn:"ادخل على الكورسات وابدأ"},
+  editor:{t:"محرر أكواد مباشر", s:"تكتب HTML و CSS و JavaScript وتشوف النتيجة على طول جوه المتصفح.", img:"preview/p2.png", go:"#/courses", btn:"ادخل على الكورسات وابدأ"},
+  progress:{t:"تتبع تقدمك", s:"شايف نسبة إتمامك في كل دورة وكل درس خلّصته.", img:"preview/p3.png", go:"#/courses", btn:"ادخل على الكورسات وابدأ"},
+  certs:{t:"شهادات إتمام", s:"لما تخلّص كل دروس الدورة بتاخد شهادة باسمك تقدر تحمّلها أو تطبعها.", img:"preview/p4.png", go:"#/courses", btn:"ادخل على الكورسات وابدأ"},
+  projects:{t:"مشاريع عملية", s:"كل دورة فيها مشاريع عملية تطبّق فيها اللي اتعلمته.", img:"preview/p5.png", go:"#/courses", btn:"ادخل على الكورسات وابدأ"},
+  admin:{t:"لوحة تحكم للمدرس", s:"من هنا بنضيف الدروس والفيديوهات والمشاريع ونتابع تقدم الطلاب.", img:"preview/p6.png", go:"#/admin", btn:"ادخل على لوحة التحكم"}
+};
+function openPreview(k){
+  const p = PREVIEWS[k]; if(!p) return;
+  const m = document.getElementById("pv-modal"); if(!m) return;
+  document.getElementById("pv-title").textContent = p.t;
+  document.getElementById("pv-sub").textContent = p.s;
+  const im = document.getElementById("pv-img");
+  im.src = p.img; im.alt = p.t;
+  const goBtn = document.getElementById("pv-go");
+  if(goBtn){ goBtn.setAttribute("href", p.go || "#/courses"); goBtn.textContent = p.btn || "ادخل على الكورسات وابدأ"; }
+  m.classList.add("on");
+  document.body.style.overflow = "hidden";
+}
+function closePreview(){
+  const m = document.getElementById("pv-modal"); if(!m) return;
+  m.classList.remove("on");
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closePreview(); });
 /* ================= Router ================= */
 function render(){
   renderNav();
