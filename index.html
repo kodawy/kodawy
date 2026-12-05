@@ -1363,7 +1363,7 @@ render();
 
 <script>
 /* ================= Kodi AI assistant ================= */
-const KODI = { name:"كودي", key:"proxy", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxFree:50, maxQuiz:25, maxPerDay:50 };
+const KODI = { name:"كودي", key:"proxy", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxFree:50, maxQuiz:25, maxPerDay:50, timeoutMs:12000, totalMs:30000 };
 let kodiMode = "free", kodiCtx = null, kodiBusy = false;
 const kodiKeyName = () => kodiMode==="quiz" ? "chat_quiz" : "chat_free";
 const kodiStore = () => DB.get(kodiKeyName(), []);
@@ -1386,7 +1386,8 @@ const KODI_LANGS = [
   [/جافا|\bjava\b/i,"java"],
   [/\bsql\b|قواعد البيانات|قاعدة بيانات|داتابيز|database/i,"sql"],
   [/html|\bcss\b|ويب|\bweb\b|صفحة ويب/i,"html-css"],
-  [/أساسيات البرمجة|اساسيات البرمجة|fundamentals/i,"fundamentals"]
+  [/أساسيات البرمجة|اساسيات البرمجة|fundamentals/i,"fundamentals"],
+  [/c\+\+|\bcpp\b|\bc\b/i,"c"]
 ];
 const KODI_TOPICS = [
   [/ملف|ملفات|فايل|\bfile\b|قراية|قراءة|كتابة/i,{java:"jv11"}],
@@ -1414,25 +1415,60 @@ function kodiLangOf(txt){
   for(const r of KODI_LANGS){ if(r[0].test(q)) return r[1]; }
   return null;
 }
-function kodiVideoReply(txt){
-  if(!/فيديو|ڤيديو|video|مقاطع|اتفرج/i.test(txt)) return null;
+function kodiNorm(s){ return String(s||"").toLowerCase()
+  .replace(/[\u0623\u0625\u0622\u0671]/g,"\u0627").replace(/\u0649/g,"\u064a").replace(/\u0629/g,"\u0647")
+  .replace(/[\u064b-\u0652\u0640]/g,"").replace(/[^\u0621-\u064aa-z0-9+]+/g," ").replace(/\s+/g," ").trim(); }
+const KODI_SYN = [
+  [/\u062d\u0644\u0642|\u0644\u0648\u0628|loop|for|while/i,["\u062d\u0644\u0642","loop"]],
+  [/\u0634\u0631\u0637|\u0634\u0631\u0648\u0637|if|else|condition/i,["\u0634\u0631\u0637","condition"]],
+  [/\u0648\u0631\u0627\u062b|inheritance|extends/i,["\u0648\u0631\u0627\u062b","inheritance"]],
+  [/\u0645\u062a\u063a\u064a\u0631|variable|\u0627\u0646\u0648\u0627\u0639 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a/i,["\u0645\u062a\u063a\u064a\u0631","variable","types"]],
+  [/\u062f\u0627\u0644|\u062f\u0648\u0627\u0644|function|method/i,["\u062f\u0648\u0627\u0644","function","method"]],
+  [/\u0645\u0635\u0641\u0648\u0641|array/i,["\u0645\u0635\u0641\u0648\u0641","array"]],
+  [/\u0645\u0644\u0641|\u0645\u0644\u0641\u0627\u062a|file/i,["\u0645\u0644\u0641","file"]],
+  [/\u0645\u0624\u0634\u0631|pointer/i,["\u0645\u0624\u0634\u0631","pointer"]],
+  [/\u0630\u0627\u0643\u0631|malloc|dynamic/i,["\u0630\u0627\u0643\u0631","malloc"]],
+  [/\u0647\u064a\u0627\u0643\u0644|struct/i,["\u0647\u064a\u0627\u0643\u0644","struct"]],
+  [/\u0646\u0635\u0648\u0635|string/i,["\u0646\u0635\u0648\u0635","string"]],
+  [/\u0645\u0634\u0631\u0648\u0639|project|\u062a\u0637\u0628\u064a\u0642/i,["\u0645\u0634\u0631\u0648\u0639","project"]],
+  [/\u0643\u0627\u0626\u0646|\u0643\u0627\u0626\u0646\u064a|oop|class/i,["\u0643\u0627\u0626\u0646\u064a","oop","class"]],
+  [/\u0642\u0648\u0627\u0626\u0645|\u062e\u0631\u0627\u0626\u0637|collection|arraylist|hashmap/i,["\u0642\u0648\u0627\u0626\u0645","\u062e\u0631\u0627\u0626\u0637","collection"]],
+  [/\u0627\u0633\u062a\u062b\u0646\u0627\u0621|exception|\u0627\u062e\u0637\u0627\u0621|errors/i,["\u0627\u062e\u0637\u0627\u0621","exception"]],
+  [/\u062a\u0639\u062f\u062f \u0627\u0644\u0627\u0634\u0643\u0627\u0644|polymorphism|interface|\u0648\u0627\u062c\u0647\u0627\u062a/i,["\u062a\u0639\u062f\u062f","polymorphism","\u0648\u0627\u062c\u0647\u0627\u062a"]],
+  [/\u0642\u0627\u0639\u062f\u0647 \u0628\u064a\u0627\u0646\u0627\u062a|database|sql|\u062c\u062f\u0648\u0644|\u062c\u062f\u0627\u0648\u0644/i,["database","sql","\u062c\u062f\u0648\u0644"]],
+  [/\u0645\u0642\u062f\u0645|intro|\u0628\u062f\u0627\u064a\u0647|\u0627\u0633\u0627\u0633\u064a\u0627\u062a/i,["\u0645\u0642\u062f\u0645","intro"]],
+  [/\u0648\u064a\u0628|html|css|\u0635\u0641\u062d\u0647/i,["\u0648\u064a\u0628","html","css"]],
+  [/\u062a\u0631\u062a\u064a\u0628|\u062a\u062c\u0645\u064a\u0639|group|order/i,["\u062a\u0631\u062a\u064a\u0628","\u062a\u062c\u0645\u064a\u0639"]],
+  [/\u062a\u0639\u062f\u064a\u0644|\u062d\u0630\u0641|update|delete/i,["\u062a\u0639\u062f\u064a\u0644","\u062d\u0630\u0641"]],
+  [/\u0627\u0636\u0627\u0641|insert/i,["\u0627\u0636\u0627\u0641","insert"]],
+  [/\u0627\u0646\u0634\u0627\u0621|create/i,["\u0627\u0646\u0634\u0627\u0621","create"]]
+];
+function kodiVideoPick(txt){
+  if(!/\u0641\u064a\u062f\u064a\u0648|\u06a4\u064a\u062f\u064a\u0648|video|\u0645\u0642\u0627\u0637\u0639|\u0627\u062a\u0641\u0631\u062c/i.test(String(txt||""))) return null;
   const v=kodiVideos(); if(!v.length) return null;
-  const q=String(txt).toLowerCase();
-  const byCourse=v.find(x=>q.indexOf(String(x.c).toLowerCase())>-1);
+  const qn=kodiNorm(txt);
+  const lang=kodiLangOf(qn);
+  const byCourse=v.find(x=>{ const ct=kodiNorm(x.c); return ct && qn.indexOf(ct)>-1; });
   if(byCourse) return byCourse;
-  const byLesson=v.find(x=>q.indexOf(String(x.l).toLowerCase())>-1);
+  const byLesson=v.find(x=>{ const lt=kodiNorm(x.l); return lt.length>8 && qn.indexOf(lt)>-1; });
   if(byLesson) return byLesson;
-  const lang = kodiLangOf(q);
-  if(!lang) return null;
-  for(const t of KODI_TOPICS){
-    if(t[0].test(q)){
-      const lid = t[1][lang];
-      if(!lid) return null;
-      return v.find(x=>x.cid===lang && x.lid===lid) || null;
+  const groups=[];
+  for(const s of KODI_SYN){ if(s[0].test(qn)) groups.push(s[1]); }
+  const score=(x)=>{ const tn=kodiNorm(x.l)+" "+kodiNorm(x.c); let sc=0;
+    for(const g of groups){ if(g.some(w=>tn.indexOf(w)>-1)) sc+=2; } return sc; };
+  if(lang){
+    const pool=v.filter(x=>x.cid===lang);
+    if(pool.length){
+      let best=pool[0], bs=0;
+      for(const x of pool){ const sc=score(x); if(sc>bs){ bs=sc; best=x; } }
+      return best;
     }
   }
-  return null;
+  let best=null, bs=0;
+  for(const x of v){ const sc=score(x); if(sc>bs){ bs=sc; best=x; } }
+  return bs>=2 ? best : null;
 }
+function kodiVideoReply(txt){ return kodiVideoPick(txt); }
 function kodiStudent(){
   try{
     const u = (typeof currentUser==="function") ? currentUser() : null;
@@ -1488,13 +1524,14 @@ ${kodiRefAll()}
 ٢. الكود اللي بتكتبه يكون كود نضيف شغال: من غير كلمات عربي جوه الكود، ومن غير نقط أو رموز زيادة، وكل قوس مقفول، والمصطلحات التقنية بالإنجليزي صح (list و tuple). وأي مثال كود لازم يكون صح ١٠٠٪ وقابل للتشغيل زي ما هو — راجعه قبل ما تكتبه: عناصر القائمة جوه ul لازم تكون li، وأي attribute لازم يكون ليه قيمة، وكل وسم مقفول.
 ٣. الإجابة قصيرة: الشرح في سطر أو سطرين + مثال كود واحد لو ينفع. ولو السؤال بيطلب ناتج عملية أو قيمة، اكتب الناتج نفسه بالأرقام في أول سطر.
 ٤. لو السؤال عن كورس موجود على المنصة، وجّهه ليه بالاسم. ولو هتذكر كورس الطالب أو درسه الجاي، استخدم الكورس اللي في سياق الطالب فوق بالظبط ومتذكرش كورس تاني، ولو مش متأكد متذكرش اسم كورس خالص.
-٥. لو الرسالة فيها إساءة أو قلة أدب أو كلام غير لائق: رد بسطر واحد قصير بالظبط "لا تعليق على الحاجة دي" وما تكمّلش، ولو رجع كلّمك بجدية ارجع للموضوع عادي.
+٥. لو الرسالة فيها إساءة أو شتيمة أو قلة أدب: رد بسطر واحد قصير بالظبط ومتزوّدش حاجة تانية ومتعتذرش ومتشرحش: (معلش، مش هرد على الكلام ده. يلا نرجع لدرسك — إيه اللي واقف معاك؟). ولو رجع كلمك بجدية ارجع للموضوع عادي.
 ٦. لو الطلب فيه ضرر حقيقي (أذى، اختراق، مخدرات، إيذاء نفس) ارفض باختصار ووجّهه لمصدر مناسب.
 ٧. جملة الرجوع للموضوع ("يلا نرجع لموضوعنا...") دي للسؤال اللي ملوش علاقة بالبرمجة ولا بالكورسات بس، زي كورة أو طبخ أو كلام عام. لو السؤال عن البرمجة أو الكورسات أو أي حاجة على المنصة، متكتبهاش خالص ومتسألش عن كورسات تانية واقفل الإجابة على طول.
 ٨. لو طلب شرح بفيديو لموضوع برمجة، اديله فيديو الدرس المناسب من القائمة دي بلينكه زي ما هو:
 ${kodiVideoList()}
 ٩. متدّعيش إنك إنسان: انت مساعد ذكاء اصطناعي اسمه ${KODI.name}.
-١٠. ممنوع تمامًا تكتب جملة زي (يلا نرجع لموضوعنا) أو أي دعوة للرجوع للموضوع جوه إجابة سؤال عن البرمجة أو الكورسات — الجملة دي للسؤال اللي بره البرمجة بس، ولو السؤال برمجي اقفل الإجابة على طول.`;
+١٠. ممنوع تمامًا تكتب جملة زي (يلا نرجع لموضوعنا) أو أي دعوة للرجوع للموضوع جوه إجابة سؤال عن البرمجة أو الكورسات — الجملة دي للسؤال اللي بره البرمجة بس، ولو السؤال برمجي اقفل الإجابة على طول.
+١١. أهم قاعدة وآخر كلام: لو الرسالة فيها شتيمة أو سباب ليك أو للمنصة، رد بسطر واحد بس من غير أي اعتذار مطوّل ومن غير أي شرح، وارجعه لدرسه في نفس السطر. ممنوع تكتب فقرة أو أكتر في الحالة دي.`;
 }
 
 function kodiToday(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -1506,6 +1543,23 @@ function kodiQuotaMsg(){ return kodiMode==="quiz"
   ? `خلصت فرصك النهاردة في كودي (${KODI.maxQuiz} سؤال لكل درس في اليوم). هرجعلك بكرة إن شاء الله.`
   : `خلصت فرصك النهاردة (${KODI.maxFree} سؤال في اليوم). هرجعلك بكرة إن شاء الله.`; }
 function kodiBusyMsg(){ return "كودي مشغول شوية دلوقتي. جرب تاني بعد دقيقة، ولو فضل مشغول جرّب بعد شوية."; }
+function kodiSlowMsg(){ return "كودي بيأخذ وقت أطول من المعتاد دلوقتي. جرب تاني بعد شوية."; }
+function kodiNetMsg(){ return "معلش، مش قادر أرد دلوقتي. جرب تاني بعد شوية."; }
+const KODI_RUDE = /(?:^|[\s.!؟,،])(?:انت|انتي|أنت|أنتي|انتو|يا)\s+(?:غبي|غبية|غبيه|احمق|أحمق|اهبل|عبيط|حمار|تافه|حقير|بليد|كلب|زفت|مقرف|معتوه|مغفل|عرص|خول|شرموط)|(?:^|\s)(?:غبي|غبيه|عبيط|اهبل|احمق|حمار|تافه|حقير|بليد|معتوه|مغفل|عرص|خول|شرموط)(?:\s|$|[.!؟])|مش\s+بتنفع|مبتنفعش|مش\s+نافع|كودي\s+فاشل|الموقع\s+فاشل|المنصه\s+فاشله/i;
+function kodiRudeCheck(t){
+  let s = String(t||"").toLowerCase().replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0649/g,"\u064a").replace(/\u0629/g,"\u0647");
+  if(/(انا|اني)\s+(فاشل|فاشله|مش فاهم|مش عارف|ضعيف|مبتدئ|لسه بتعلم)/.test(s)) return false;
+  return KODI_RUDE.test(s);
+}
+function kodiRudeMsg(){
+  let tail = "يلا نكمل درسك — إيه اللي واقف معاك؟";
+  try{
+    const c=(DB.get("courses",[])||[]).find(x=>x.id===(kodiCtx||{}).cid);
+    const l=c&&(c.lessons||[]).find(x=>x.id===(kodiCtx||{}).lid);
+    if(l) tail = "يلا نرجع لدرس \""+l.title+"\" — إيه اللي واقف معاك؟";
+  }catch(e){}
+  return "معلش، مش هرد على الكلام ده. "+tail;
+}
 function kodiHash(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return h; }
 function kodiCacheKey(t){ const scope = kodiMode==="quiz" ? ("q:"+(kodiCtx?kodiCtx.cid+"/"+kodiCtx.lid:"")) : "f"; return "kc_"+Math.abs(kodiHash(scope+"|"+String(t).toLowerCase().trim())).toString(36); }
 function kodiCacheGet(t){ try{ const o=DB.get(kodiCacheKey(t),null); if(!o||!o.a) return null; if(Date.now()-(o.ts||0)>7*864e5) return null; return o.a; }catch(e){ return null; } }
@@ -1553,6 +1607,7 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
   if(!kickoff && !txt) return;
   if(kodiBusy) return;
   if(!kickoff && !kodiQuotaOk()){ kodiPush("a",kodiQuotaMsg()); return; }
+  if(!kickoff && kodiRudeCheck(txt)){ kodiPush("u",txt); inp.value=""; kodiPush("a",kodiRudeMsg()); return; }
   if(!kickoff){
     const vr = kodiVideoReply(txt);
     if(vr){ kodiPush("u",txt); inp.value="";
@@ -1568,22 +1623,28 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
   kodiBusy = true; kodiRenderAll();
   const hist = kodiStore().slice(-12).map(x=>({role:x.r==="u"?"user":"model",parts:[{text:x.t}]}));
   if(kickoff) hist.push({role:"user",parts:[{text:"(ابدأ اختبار الفهم بأول سؤال قصير)"}]});
-  let reply = null, saw429 = false, netErr = false;
+  let reply = null, saw429 = false, timedOut = false, netErr = false;
+  const t0 = Date.now();
   for(const model of KODI.models){
+    if(Date.now()-t0 > (KODI.totalMs||30000)){ timedOut = true; break; }
+    let ctl = null; try{ ctl = new AbortController(); }catch(_){}
+    const tid = setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(_){} }, KODI.timeoutMs || 15000);
     try{
-      const res = await fetch(STATS_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({t:"kodi",m:model,dev:(typeof devId==="function"?devId():""),s:kodiSys(),c:hist})
-      });
+      const opts = {method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({t:"kodi",m:model,dev:(typeof devId==="function"?devId():""),s:kodiSys(),c:hist})};
+      if(ctl) opts.signal = ctl.signal;
+      const res = await fetch(STATS_URL,opts);
       let pj=null; try{ pj=await res.clone().json(); }catch(_){ }
       if(pj&&pj.code===429){ saw429 = true; continue; }
       if(!pj||!pj.ok){ continue; }
       reply = (pj.text||"").trim()||null;
       if(reply) break;
-    }catch(e){ netErr = true; break; }
+    }catch(e){ if(e && e.name==="AbortError") timedOut = true; else netErr = true; }
+    finally{ clearTimeout(tid); }
   }
-  kodiBusy = false;
+  kodiBusy = false; kodiRenderAll();
   if(reply){ reply = reply.replace(/^\s*\d{1,3}\s*\n+/,"").trim() || reply; if(!kickoff) kodiCacheSet(txt, reply); }
-  kodiPush("a", reply || (saw429 ? kodiBusyMsg() : "معلش، حصلت مشكلة في الاتصال. جرب تاني كده."));
+  kodiPush("a", reply || (timedOut ? kodiSlowMsg() : (saw429 ? kodiBusyMsg() : kodiNetMsg())));
 }
 (function(){
   const fab = document.createElement("button");
