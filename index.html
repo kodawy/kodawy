@@ -459,6 +459,29 @@ function migrate4(){
     DB.set("seeded_v5", true);
   }
 }
+const SEED_C_V4 = { id:"c", title:"لغة C من الصفر", desc:"١٢ درس بصوت عربي: من أول سطر كود لحد مشروع كامل بلغة C — الأساسيات، المؤشرات، الذاكرة، والملفات.", level:"مبتدئ", color:"#60a5fa", badge:"C",
+  lessons:[
+    {id:"c01", stage:"المرحلة ١: الأساسيات", title:"الدرس 1: مقدمة", type:"video", dur:"٥ دقائق", vid:"video/5-kodawy-full-c01-intro.mp4"},
+    {id:"c02", stage:"المرحلة ١: الأساسيات", title:"الدرس 2: المتغيرات وأنواع البيانات", type:"video", dur:"٥ دقائق", vid:"video/6-kodawy-full-c02-vars.mp4"},
+    {id:"c03", stage:"المرحلة ١: الأساسيات", title:"الدرس 3: الشروط", type:"video", dur:"٤ دقائق", vid:"video/8-kodawy-full-c03-conditions.mp4"},
+    {id:"c04", stage:"المرحلة ١: الأساسيات", title:"الدرس 4: الحلقات", type:"video", dur:"٥ دقائق", vid:"video/9-kodawy-full-c04-loops.mp4"},
+    {id:"c05", stage:"المرحلة ٢: الدوال والمصفوفات", title:"الدرس 5: الدوال", type:"video", dur:"٥ دقائق", vid:"video/10-kodawy-full-c05-functions.mp4"},
+    {id:"c06", stage:"المرحلة ٢: الدوال والمصفوفات", title:"الدرس 6: المصفوفات", type:"video", dur:"٤ دقائق", vid:"video/11-kodawy-full-c06-arrays.mp4"},
+    {id:"c07", stage:"المرحلة ٢: الدوال والمصفوفات", title:"الدرس 7: النصوص", type:"video", dur:"٤ دقائق", vid:"video/13-kodawy-full-c07-strings.mp4"},
+    {id:"c08", stage:"المرحلة ٣: الذاكرة والمؤشرات", title:"الدرس 8: المؤشرات", type:"video", dur:"٤ دقائق", vid:"video/14-kodawy-full-c08-pointers.mp4"},
+    {id:"c09", stage:"المرحلة ٣: الذاكرة والمؤشرات", title:"الدرس 9: الذاكرة الديناميكية", type:"video", dur:"٥ دقائق", vid:"video/15-kodawy-full-c09-malloc.mp4"},
+    {id:"c10", stage:"المرحلة ٤: الهياكل والملفات", title:"الدرس 10: الهياكل", type:"video", dur:"٥ دقائق", vid:"video/16-kodawy-full-c10-structs.mp4"},
+    {id:"c11", stage:"المرحلة ٤: الهياكل والملفات", title:"الدرس 11: الملفات", type:"video", dur:"٥ دقائق", vid:"video/17-kodawy-full-c11-files.mp4"},
+    {id:"c12", stage:"المرحلة ٤: الهياكل والملفات", title:"الدرس 12: المشروع الختامي", type:"video", dur:"٤ دقائق", vid:"video/18-kodawy-full-c12-project.mp4"}
+  ]};
+function migrate7(){
+  if(DB.get("mig7_v1")) return;
+  let courses = DB.get("courses", []);
+  courses = courses.filter(c=>c.id!=="c");
+  courses.push(SEED_C_V4);
+  DB.set("courses", courses);
+  DB.set("mig7_v1", true);
+}
 function migrate6(){
   if(!DB.get("seeded_v6")){
     let courses = DB.get("courses", []);
@@ -550,6 +573,7 @@ function migrate5(){
 }
 migrate5();
 migrate6();
+migrate7();
 applyVideos();
 </script>
 <script>
