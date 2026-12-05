@@ -609,6 +609,31 @@ function migrate12(){
   DB.set("seeded_v7", true);
 }
 
+const SEED_CS_V8 = { id:"csharp", title:"C# من الصفر", desc:"١٢ درس بصوت عربي: من أول سطر كود لحد مشروع كامل بلغة C# — الأنواع، الشروط، الدوال، الكلاسات، والملفات.", level:"مبتدئ", color:"#8b5cf6", badge:"C#",
+  lessons:[
+    {id:"cs01", stage:"المرحلة ١: البداية", title:"الدرس 1: مقدمة في C# و‎.NET", type:"video", dur:"5:46", vid:"video/1-cs1.mp4"},
+    {id:"cs02", stage:"المرحلة ١: البداية", title:"الدرس 2: المتغيرات والأنواع", type:"video", dur:"6:03", vid:"video/2-cs2.mp4"},
+    {id:"cs03", stage:"المرحلة ١: البداية", title:"الدرس 3: النصوص والإدخال", type:"video", dur:"5:32", vid:"video/3-cs3.mp4"},
+    {id:"cs04", stage:"المرحلة ٢: القرارات والتكرار", title:"الدرس 4: الشروط", type:"video", dur:"5:36", vid:"video/4-cs4.mp4"},
+    {id:"cs05", stage:"المرحلة ٢: القرارات والتكرار", title:"الدرس 5: الحلقات", type:"video", dur:"5:16", vid:"video/7-cs5.mp4"},
+    {id:"cs06", stage:"المرحلة ٢: القرارات والتكرار", title:"الدرس 6: المصفوفات والقوائم", type:"video", dur:"6:15", vid:"video/5-cs6.mp4"},
+    {id:"cs07", stage:"المرحلة ٣: الدوال والكائنات", title:"الدرس 7: الدوال", type:"video", dur:"5:29", vid:"video/6-cs7.mp4"},
+    {id:"cs08", stage:"المرحلة ٣: الدوال والكائنات", title:"الدرس 8: الكلاسات والكائنات", type:"video", dur:"5:46", vid:"video/7-cs8.mp4"},
+    {id:"cs09", stage:"المرحلة ٣: الدوال والواجهات", title:"الدرس 9: الوراثة والواجهات", type:"video", dur:"6:34", vid:"video/8-cs9.mp4"},
+    {id:"cs10", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 10: الأخطاء والاستثناءات", type:"video", dur:"قريبًا"},
+    {id:"cs11", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 11: الملفات و LINQ", type:"video", dur:"قريبًا"},
+    {id:"cs12", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 12: المشروع الختامي", type:"video", dur:"قريبًا"}
+  ]};
+function migrate13(){
+  if(DB.get("seeded_v8")) return;
+  let courses = DB.get("courses", []);
+  courses = courses.filter(c=>c.id!=="csharp");
+  const p = courses.findIndex(c=>c.id==="cpp");
+  if(p>=0) courses.splice(p+1,0,SEED_CS_V8); else courses.push(SEED_CS_V8);
+  DB.set("courses", courses);
+  DB.set("seeded_v8", true);
+}
+
 migrate();
 migrate3();
 migrate4();
@@ -643,6 +668,7 @@ migrate7();
 migrate8();
 migrate9();
 migrate12();
+migrate13();
 applyVideos();
 </script>
 <script>
