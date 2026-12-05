@@ -620,10 +620,22 @@ const SEED_CS_V8 = { id:"csharp", title:"C# من الصفر", desc:"١٢ درس 
     {id:"cs07", stage:"المرحلة ٣: الدوال والكائنات", title:"الدرس 7: الدوال", type:"video", dur:"5:29", vid:"video/6-cs7.mp4"},
     {id:"cs08", stage:"المرحلة ٣: الدوال والكائنات", title:"الدرس 8: الكلاسات والكائنات", type:"video", dur:"5:46", vid:"video/7-cs8.mp4"},
     {id:"cs09", stage:"المرحلة ٣: الدوال والواجهات", title:"الدرس 9: الوراثة والواجهات", type:"video", dur:"6:20", vid:"video/1-8-cs9.mp4"},
-    {id:"cs10", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 10: الأخطاء والاستثناءات", type:"video", dur:"قريبًا"},
-    {id:"cs11", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 11: الملفات و LINQ", type:"video", dur:"قريبًا"},
-    {id:"cs12", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 12: المشروع الختامي", type:"video", dur:"قريبًا"}
+    {id:"cs10", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 10: الأخطاء والاستثناءات", type:"video", dur:"5:32", vid:"video/1-pub-cs10.mp4"},
+    {id:"cs11", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 11: الملفات و LINQ", type:"video", dur:"5:11", vid:"video/2-pub-cs11.mp4"},
+    {id:"cs12", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 12: المشروع الختامي", type:"video", dur:"5:35", vid:"video/3-pub-cs12.mp4"}
   ]};
+function migrate15(){
+  if(DB.get("seeded_v10")) return;
+  let courses = DB.get("courses", []);
+  const c = courses.find(x=>x.id==="csharp");
+  if(c){
+    { const l=(c.lessons||[]).find(x=>x.id==="cs10"); if(l){ l.dur="5:32"; l.vid="video/1-pub-cs10.mp4"; } }
+    { const l=(c.lessons||[]).find(x=>x.id==="cs11"); if(l){ l.dur="5:11"; l.vid="video/2-pub-cs11.mp4"; } }
+    { const l=(c.lessons||[]).find(x=>x.id==="cs12"); if(l){ l.dur="5:35"; l.vid="video/3-pub-cs12.mp4"; } }
+    DB.set("courses", courses);
+  }
+  DB.set("seeded_v10", true);
+}
 function migrate14(){
   if(DB.get("seeded_v9")) return;
   let courses = DB.get("courses", []);
@@ -682,6 +694,7 @@ migrate9();
 migrate12();
 migrate13();
 migrate14();
+migrate15();
 applyVideos();
 </script>
 <script>
