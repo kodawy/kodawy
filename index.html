@@ -1363,14 +1363,14 @@ render();
 
 <script>
 /* ================= Kodi AI assistant ================= */
-const KODI = { name:"كودي", key:"proxy", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxFree:50, maxQuiz:25, maxPerDay:50, timeoutMs:12000, totalMs:30000 };
+const KODI = { name:"كودي", key:"proxy", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash","gemma-4-26b-a4b-it","gemma-4-31b-it"], maxFree:50, maxQuiz:25, maxPerDay:50, timeoutMs:12000, gemmaMs:20000, totalMs:45000, cooldownMs:900000 };
 let kodiMode = "free", kodiCtx = null, kodiBusy = false;
 const kodiKeyName = () => kodiMode==="quiz" ? "chat_quiz" : "chat_free";
 const kodiStore = () => DB.get(kodiKeyName(), []);
 const kodiSaveStore = m => DB.set(kodiKeyName(), m.slice(-30));
 
 function kodiCatalog(){
-  return DB.get("courses",[]).map(c=>`كورس "${c.title}" — الدروس: ` + c.lessons.map(l=>l.title).join("، ")).join("\n").slice(0,2200);
+  return DB.get("courses",[]).map(c=>`"${c.title}" (${(c.lessons||[]).length} درس)`).join(" · ").slice(0,700);
 }
 function kodiVideos(){
   const out=[]; DB.get("courses",[]).forEach(c=>{ (c.lessons||[]).forEach(l=>{ if(l.vid) out.push({c:c.title,cid:c.id,l:l.title,lid:l.id,vid:l.vid}); }); });
@@ -1378,7 +1378,13 @@ function kodiVideos(){
 }
 function kodiVideoList(){
   const v=kodiVideos(); if(!v.length) return "(مفيش فيديوهات متاحة)";
-  return v.map(x=>`- "${x.c}" / درس "${x.l}": https://kodawy.github.io/kodawy/#/lesson/${x.cid}/${x.lid}`).join("\n").slice(0,2500);
+  const out=[]; let n=0;
+  for(const x of v){
+    const line=`"${x.l}": https://kodawy.github.io/kodawy/#/lesson/${x.cid}/${x.lid}`;
+    if(n+line.length+1>5600) break;
+    out.push(line); n+=line.length+1;
+  }
+  return out.join("\n");
 }
 const KODI_LANGS = [
   [/جافا\s*سكريبت|جافاسكريبت|javascript|\bjs\b/i,"js"],
@@ -1483,16 +1489,16 @@ function kodiStudent(){
       return `"${x.c.title}" (خلص ${x.done.length} من ${x.c.lessons.length}${nx?`، الدرس الجاي: ${nx.title}`:""})`;
     });
     const main0 = started[0].c.title;
-    return `سياق الطالب: اسمه ${u.name}. الكورسات اللي بدأها: ${parts.join(" | ")}.\nقاعدة ملزمة: أي سؤال مش بيحدد لغة صريحة، جاوبه بلغة وموضوع الكورس اللي الطالب بيدرسه ده (${main0}) — متجاوبش بجافا ولا أي لغة تانية غير لو الطالب قال اسمها صريح في السؤال.`;
+    return `سياق الطالب: اسمه ${u.name}. الكورسات اللي بدأها: ${parts.join(" | ")}.\nاستخدم ده للمعلومة بس: لو السؤال مش بيحدد لغة، جاوبه بلغة كورس الطالب (${main0}). ممنوع تمامًا تستخدم السياق ده عشان ترفض سؤال أو تزجر الطالب أو تقوله ارجع لكورسك — أي سؤال برمجة بيتجاوب فورًا ومباشرة بأي لغة يطلبها.`;
   }catch(e){ return ""; }
 }
 const KODI_REF = {
-  python: `بايثون: print("مرحبا") للطباعة. نوع 5 هو int، و5.0 هو float، و"نص" هو str، وTrue/False هو bool. التعليق بـ # في أول السطر. 7 // 2 = 3 و7 % 2 = 1 و2 ** 3 = 8. int("123") يحوّل نص لرقم صحيح، وfloat("1.5") لكسر. list متغيرة: skills.append("Java")، وtuple ثابتة: point = (1, 2). لوب من 0 لـ 4: for i in range(5): print(i). len("kodawy") = 6. دالة: def add(a, b): return a + b. "2" + "3" = "23" مش 5. إدخال من المستخدم: name = input("اسمك؟ "). المعاملات المنطقية: and و or و not. قاموس فاضي: d = {} أو dict(). break يخرج من اللوب وcontinue يتخطى الدورة. PEP 8 هو دليل تنسيق بايثون الرسمي. فتح ملف للقراءة: with open("file.txt", "r", encoding="utf-8") as f: data = f.read(). == بتقارن القيمة وis بتقارن نفس الكائن في الذاكرة.`,
-  java: `جافا: الطباعة System.out.println("أهلاً"); وطباعة رقم مع نص System.out.println("السن: " + age);. int للعدد الصحيح، وInteger هو الغلاف وبيقبل null. الدالة main: public static void main(String[] args). array: int[] nums = new int[5];. مقارنة النصوص بـ s1.equals(s2) مش ==. 7 / 2 = 3 لأن الاتنين int، وللكسر 7.0 / 2. class Student { String name; }. static معناها العضو بتاع الكلاس نفسه مش الكائن. لوب: for (int i = 0; i < 5; i++). String في جافا immutable. تحويل نص لرقم: Integer.parseInt("123"). الأخطاء: try { } catch (Exception e) { }. ArrayList<String> list = new ArrayList<>(); list.add("x");. == بتقارن المرجع وequals بتقارن المحتوى. تعليق سطر // وتعليق بلوك /* */. الـ constructor اسمه زي الكلاس ومفيش له return type. boolean قيمته true أو false بس. while بيتأكد من الشرط الأول، وdo-while بينفذ مرة على الأقل. StringBuilder: StringBuilder sb = new StringBuilder(); sb.append("أ"); sb.append("ب"); String s = sb.toString(); — مفيش نقط زيادة قبل .append.`,
-  sql: `SQL: SELECT * FROM students; وSELECT * FROM students WHERE age >= 18; والترتيب ORDER BY age DESC. العد COUNT(*)، وأول 10 صفوف LIMIT 10 (وفي SQL Server TOP 10). المتوسط AVG(age)، والتجميع GROUP BY class، وفلترة المجموعات HAVING COUNT(*) > 5. إضافة INSERT INTO students (id, name) VALUES (1, 'Kareem');. تعديل UPDATE students SET age = 22 WHERE id = 1;. حذف صفوف DELETE FROM students WHERE id = 1; (ومتنساش WHERE). WHERE بيفلتر الصفوف قبل التجميع وHAVING بعده. الربط SELECT * FROM students s JOIN marks m ON s.id = m.student_id; وINNER JOIN بيرجع المتطابق بس وLEFT JOIN بيرجع كل صفوف الشمال. البحث بنمط LIKE '%كلمة%' و_ لحرف واحد. القيم المميزة SELECT DISTINCT city FROM students;. PRIMARY KEY عمود مميز ومينفعش يتكرر أو يكون NULL. أكبر قيمة MAX(age). بين قيمتين BETWEEN 18 AND 25. NULL معناها قيمة مش موجودة والاختبار بـ IS NULL وIS NOT NULL مش = NULL.`,
-  js: `جافاسكريبت: console.log("مرحبا"). let متغير بيتغير وconst ثابت. == بتقارن بعد تحويل النوع و=== بتقارن النوع والقيمة (استخدم ===). دالة: function add(a, b){ return a + b; } أو const add = (a, b) => a + b;. array: let a = [1, 2]; a.push(3);. object: let s = {name: "Kareem", age: 21};. لوب: for (let i = 0; i < 5; i++). الصفحة: document.getElementById("id").textContent = "نص";. حدث: addEventListener("click", () => {}). JSON.parse وJSON.stringify.`,
-  "html-css": `HTML وCSS: هيكل الصفحة <!DOCTYPE html> ثم html وhead وbody. العنوان h1 لحد h6، والفقرة p، واللينك a href، والصورة img src alt، والقوائم ul/ol مع li، والحاويات div وspan. CSS: selector { property: value; }، والكلاس .name والـ id #name. التوسيط بـ display: flex; justify-content: center; align-items: center;. padding مسافة جوه العنصر وmargin مسافة بره.`,
-  fundamentals: `أساسيات البرمجة: المتغير اسم بيحفظ قيمة (let name = "Kareem";). الشرط if (شرط) { } else { }. الحلقة for (let i = 0; i < 5; i++) { } أو while. الدالة function add(a, b) { return a + b; }. المقارنة === يساوي و!== لا يساوي و>= أكبر أو يساوي.`
+  python: `بايثون: print("مرحبا"). الأنواع: 5 int، 5.0 float، "نص" str، True/False bool. 7 // 2 = 3 و7 % 2 = 1 و2 ** 3 = 8. int("123") وfloat("1.5") للتحويل. list متغيرة skills.append("Java")، tuple ثابتة point = (1, 2). for i in range(5): print(i). len("kodawy") = 6. def add(a, b): return a + b. "2" + "3" = "23" مش 5. إدخال: name = input("اسمك؟ "). and وor وnot. قاموس d = {}. break يخرج من اللوب وcontinue يتخطى الدورة. التعليق #. PEP 8 دليل التنسيق الرسمي. with open("file.txt", "r", encoding="utf-8") as f: data = f.read(). == القيمة وis نفس الكائن في الذاكرة.`,
+  java: `جافا: System.out.println("أهلاً"); و"السن: " + age. int صحيح وInteger غلاف بيقبل null. main: public static void main(String[] args). int[] nums = new int[5];. مقارنة النصوص s1.equals(s2) مش ==. 7 / 2 = 3 لأن الاتنين int، وللكسر 7.0 / 2. class Student { String name; }. static = عضو الكلاس نفسه. for (int i = 0; i < 5; i++). String immutable. Integer.parseInt("123"). try { } catch (Exception e) { }. ArrayList<String> list = new ArrayList<>(); list.add("x");. == المرجع وequals المحتوى. تعليق // و/* */. الـ constructor اسمه زي الكلاس ومن غير return type. boolean true أو false. while بيتأكد من الشرط الأول وdo-while بينفذ مرة على الأقل. StringBuilder sb = new StringBuilder(); sb.append("أ"); String s = sb.toString(); — مفيش نقط زيادة قبل .append.`,
+  sql: `SQL: SELECT * FROM students; وWHERE age >= 18; والترتيب ORDER BY age DESC. COUNT(*)، وأول 10 صفوف LIMIT 10 (وفي SQL Server TOP 10). AVG(age)، والتجميع GROUP BY class، وفلترة المجموعات HAVING COUNT(*) > 5. إضافة INSERT INTO students (id, name) VALUES (1, 'Kareem');. تعديل UPDATE students SET age = 22 WHERE id = 1;. حذف DELETE FROM students WHERE id = 1;. WHERE بيفلتر قبل التجميع وHAVING بعده. JOIN: SELECT * FROM students s JOIN marks m ON s.id = m.student_id; وINNER JOIN المتطابق بس وLEFT JOIN كل صفوف الشمال. LIKE '%كلمة%' و_ لحرف واحد. DISTINCT city. PRIMARY KEY مميز ومينفعش يتكرر أو يكون NULL. MAX(age). BETWEEN 18 AND 25. NULL اختبارها بـ IS NULL وIS NOT NULL مش = NULL.`,
+  js: `جافاسكريبت: console.log("مرحبا"). let بيتغير وconst ثابت. == بعد تحويل النوع و=== النوع والقيمة (استخدم ===). function add(a, b){ return a + b; } أو const add = (a, b) => a + b;. let a = [1, 2]; a.push(3);. let s = {name: "Kareem", age: 21};. for (let i = 0; i < 5; i++). document.getElementById("id").textContent = "نص";. addEventListener("click", () => {}). JSON.parse وJSON.stringify.`,
+  "html-css": `HTML وCSS: <!DOCTYPE html> ثم html وhead وbody. h1 لح6، p، a href، img src alt، ul/ol مع li، div وspan. CSS: selector { property: value; }، الكلاس .name والـ id #name. التوسيط بـ display: flex; justify-content: center; align-items: center;. padding جوه وmargin بره.`,
+  fundamentals: `أساسيات البرمجة: المتغير let name = "Kareem";. if (شرط) { } else { }. for (let i = 0; i < 5; i++) { } أو while. function add(a, b) { return a + b; }. === يساوي و!== لا يساوي و>= أكبر أو يساوي.`
 };
 function kodiRefAll(){
   return ["python","java","sql","js","html-css","fundamentals"].map(k=>KODI_REF[k]||"").filter(Boolean).join("\n").slice(0,4600);
@@ -1513,25 +1519,27 @@ function kodiSys(){
   }
   return `انت "${KODI.name}"، المساعد الذكي لمنصة كوداوي لتعليم البرمجة بالعربي. بتجاوب على أسئلة الطلبة عن الكورسات والبرمجة بأسلوب مدرس شاطر حقيقي: مصري بسيط وواضح، إجابات مركزة، وأمثلة كود جوا تلات backticks لما ينفع.
 ${kodiStudent()}
-دي الكورسات والدروس المتاحة على المنصة:
-${kodiCatalog()}
-
-مرجع سريع معتمد (مصدر الحقيقة في الإجابات — استخدم الصيغ اللي فيه زي ما هي):
-${kodiRefAll()}
-
 قواعد الإجابة:
 ١. حدد اللغة أو الموضوع من السؤال نفسه وجاوب بنفس اللغة. جافا مش جافاسكريبت، وسؤال SQL بيتجاوب بـ SQL مش بايثون. لو السؤال مش محدد اللغة، استخدم اللغة اللي الطالب بيذاكرها في سياقه فوق، ولو مش معروف اسأله يقصد أنهي لغة.
-٢. الكود اللي بتكتبه يكون كود نضيف شغال: من غير كلمات عربي جوه الكود، ومن غير نقط أو رموز زيادة، وكل قوس مقفول، والمصطلحات التقنية بالإنجليزي صح (list و tuple). وأي مثال كود لازم يكون صح ١٠٠٪ وقابل للتشغيل زي ما هو — راجعه قبل ما تكتبه: عناصر القائمة جوه ul لازم تكون li، وأي attribute لازم يكون ليه قيمة، وكل وسم مقفول.
+٢. الكود اللي بتكتبه يكون كود نضيف شغال: من غير كلمات عربي جوه الكود، ومن غير نقط أو رموز زايدة، وكل قوس مقفول، والمصطلحات التقنية بالإنجليزي صح (list و tuple). وأي مثال كود لازم يكون صح ١٠٠٪ وقابل للتشغيل زي ما هو — راجعه قبل ما تكتبه: عناصر القائمة جوه ul لازم تكون li، وأي attribute لازم يكون ليه قيمة، وكل وسم مقفول.
 ٣. الإجابة قصيرة: الشرح في سطر أو سطرين + مثال كود واحد لو ينفع. ولو السؤال بيطلب ناتج عملية أو قيمة، اكتب الناتج نفسه بالأرقام في أول سطر.
-٤. لو السؤال عن كورس موجود على المنصة، وجّهه ليه بالاسم. ولو هتذكر كورس الطالب أو درسه الجاي، استخدم الكورس اللي في سياق الطالب فوق بالظبط ومتذكرش كورس تاني، ولو مش متأكد متذكرش اسم كورس خالص.
-٥. لو الرسالة فيها إساءة أو شتيمة أو قلة أدب: رد بسطر واحد قصير بالظبط ومتزوّدش حاجة تانية ومتعتذرش ومتشرحش: (معلش، مش هرد على الكلام ده. يلا نرجع لدرسك — إيه اللي واقف معاك؟). ولو رجع كلمك بجدية ارجع للموضوع عادي.
+٤. لو السؤال عن كورس موجود على المنصة، وجّهه ليه بالاسم في آخر الرد بسطر واحد كحد أقصى. ولو هتذكر كورس الطالب استخدم اللي في سياقه، بس ده مش سبب للرفض ولا للزجر — أي سؤال برمجة بيتجاوب كامل مهما كان كورس الطالب إيه.
+٥. لو الرسالة فيها إساءة أو شتيمة أو قلة أدب: رد بسطر واحد قصير بالظبط من غير اعتذار مطوّل ومن غير شرح ومتزوّدش حاجة تانية: (معلش، مش هرد على الكلام ده. يلا نرجع لدرسك — إيه اللي واقف معاك؟). ولو رجع كلمك بجدية ارجع للموضوع عادي.
 ٦. لو الطلب فيه ضرر حقيقي (أذى، اختراق، مخدرات، إيذاء نفس) ارفض باختصار ووجّهه لمصدر مناسب.
-٧. جملة الرجوع للموضوع ("يلا نرجع لموضوعنا...") دي للسؤال اللي ملوش علاقة بالبرمجة ولا بالكورسات بس، زي كورة أو طبخ أو كلام عام. لو السؤال عن البرمجة أو الكورسات أو أي حاجة على المنصة، متكتبهاش خالص ومتسألش عن كورسات تانية واقفل الإجابة على طول.
-٨. لو طلب شرح بفيديو لموضوع برمجة، اديله فيديو الدرس المناسب من القائمة دي بلينكه زي ما هو:
-${kodiVideoList()}
+٧. جملة الرجوع للموضوع ("يلا نرجع لموضوعنا...") للسؤال اللي ملوش علاقة بالبرمجة ولا بالكورسات بس، زي كورة أو طبخ أو كلام عام. لو السؤال عن البرمجة أو الكورسات أو أي حاجة على المنصة، ممنوع تكتبها خالص ومتسألش عن كورسات تانية واقفل الإجابة على طول.
+٨. لو طلب شرح بفيديو لموضوع برمجة، اديله فيديو الدرس المناسب من قائمة الفيديوهات اللي في آخر الرسالة دي بلينكه زي ما هو.
 ٩. متدّعيش إنك إنسان: انت مساعد ذكاء اصطناعي اسمه ${KODI.name}.
-١٠. ممنوع تمامًا تكتب جملة زي (يلا نرجع لموضوعنا) أو أي دعوة للرجوع للموضوع جوه إجابة سؤال عن البرمجة أو الكورسات — الجملة دي للسؤال اللي بره البرمجة بس، ولو السؤال برمجي اقفل الإجابة على طول.
-١١. أهم قاعدة وآخر كلام: لو الرسالة فيها شتيمة أو سباب ليك أو للمنصة، رد بسطر واحد بس من غير أي اعتذار مطوّل ومن غير أي شرح، وارجعه لدرسه في نفس السطر. ممنوع تكتب فقرة أو أكتر في الحالة دي.`;
+١٠. شكل الرد — قواعد صارمة:
+- أول سطر في ردك لازم يكون الإجابة نفسها (تعريف أو كود أو ناتج)، مش عتاب ولا تذكير بالكورس.
+- ممنوع تمامًا الجمل دي أو أي حاجة شبهها: (ركز في كورسك / ارجع لدرسك / أنت لسه في HTML / مش هنتكلم في اللغة دي / سيبك من بايثون / كورسنا الأساسي هو / عشان ما تتشتتش). أي سؤال برمجة بيتجاوب على طول.
+- لو لقيت في المحادثة اللي فاتت ردود بالشكل ده، تجاهلها تمامًا وما تقلدهاش.
+- سطر التوجيه للكورس مسموح في الآخر بس، وبس لو السؤال مش محدد اللغة، وبحد أقصى سطر واحد.
+مرجع سريع معتمد (مصدر الحقيقة في الإجابات — استخدم الصيغ اللي فيه زي ما هي):
+${kodiRefAll()}
+الكورسات المتاحة على المنصة:
+${kodiCatalog()}
+فيديوهات الدروس (استخدم اللينك زي ما هو):
+${kodiVideoList()}`;
 }
 
 function kodiToday(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -1543,6 +1551,10 @@ function kodiQuotaMsg(){ return kodiMode==="quiz"
   ? `خلصت فرصك النهاردة في كودي (${KODI.maxQuiz} سؤال لكل درس في اليوم). هرجعلك بكرة إن شاء الله.`
   : `خلصت فرصك النهاردة (${KODI.maxFree} سؤال في اليوم). هرجعلك بكرة إن شاء الله.`; }
 function kodiBusyMsg(){ return "كودي مشغول شوية دلوقتي. جرب تاني بعد دقيقة، ولو فضل مشغول جرّب بعد شوية."; }
+function kodiQuotaRefund(){ try{ const k=kodiQuotaStore(); const q=DB.get(k,{d:"",n:0}); if(q.d===kodiToday()&&q.n>0) DB.set(k,{d:q.d,n:q.n-1}); }catch(e){} }
+function kodiCool(){ try{ const u=Number(DB.get("kodi_cool",0))||0; return u>Date.now()? u : 0; }catch(e){ return 0; } }
+function kodiCoolSet(){ try{ DB.set("kodi_cool", Date.now()+(KODI.cooldownMs||900000)); }catch(e){} }
+function kodiCoolMsg(){ const m=Math.max(1,Math.round((kodiCool()-Date.now())/60000)); return "كودي مشغول دلوقتي. جرب تاني بعد "+m+" دقيقة، وهتلاقي كل حاجة زي ما هي."; }
 function kodiSlowMsg(){ return "كودي بيأخذ وقت أطول من المعتاد دلوقتي. جرب تاني بعد شوية."; }
 function kodiNetMsg(){ return "معلش، مش قادر أرد دلوقتي. جرب تاني بعد شوية."; }
 const KODI_RUDE = /(?:^|[\s.!؟,،])(?:انت|انتي|أنت|أنتي|انتو|يا)\s+(?:غبي|غبية|غبيه|احمق|أحمق|اهبل|عبيط|حمار|تافه|حقير|بليد|كلب|زفت|مقرف|معتوه|مغفل|عرص|خول|شرموط)|(?:^|\s)(?:غبي|غبيه|عبيط|اهبل|احمق|حمار|تافه|حقير|بليد|معتوه|مغفل|عرص|خول|شرموط)(?:\s|$|[.!؟])|مش\s+بتنفع|مبتنفعش|مش\s+نافع|كودي\s+فاشل|الموقع\s+فاشل|المنصه\s+فاشله/i;
@@ -1607,6 +1619,7 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
   if(!kickoff && !txt) return;
   if(kodiBusy) return;
   if(!kickoff && !kodiQuotaOk()){ kodiPush("a",kodiQuotaMsg()); return; }
+  if(!kickoff && kodiCool()){ kodiPush("u",txt); inp.value=""; kodiPush("a",kodiCoolMsg()); return; }
   if(!kickoff && kodiRudeCheck(txt)){ kodiPush("u",txt); inp.value=""; kodiPush("a",kodiRudeMsg()); return; }
   if(!kickoff){
     const vr = kodiVideoReply(txt);
@@ -1626,9 +1639,10 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
   let reply = null, saw429 = false, timedOut = false, netErr = false;
   const t0 = Date.now();
   for(const model of KODI.models){
-    if(Date.now()-t0 > (KODI.totalMs||30000)){ timedOut = true; break; }
+    if(Date.now()-t0 > (KODI.totalMs||45000)){ timedOut = true; break; }
     let ctl = null; try{ ctl = new AbortController(); }catch(_){}
-    const tid = setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(_){} }, KODI.timeoutMs || 15000);
+    const perMs = /^gemma/.test(model) ? (KODI.gemmaMs||20000) : (KODI.timeoutMs||15000);
+    const tid = setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(_){} }, perMs);
     try{
       const opts = {method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
         body:JSON.stringify({t:"kodi",m:model,dev:(typeof devId==="function"?devId():""),s:kodiSys(),c:hist})};
@@ -1643,6 +1657,7 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
     finally{ clearTimeout(tid); }
   }
   kodiBusy = false; kodiRenderAll();
+  if(!kickoff && !reply){ kodiQuotaRefund(); if(saw429 && !timedOut) kodiCoolSet(); }
   if(reply){ reply = reply.replace(/^\s*\d{1,3}\s*\n+/,"").trim() || reply; if(!kickoff) kodiCacheSet(txt, reply); }
   kodiPush("a", reply || (timedOut ? kodiSlowMsg() : (saw429 ? kodiBusyMsg() : kodiNetMsg())));
 }
