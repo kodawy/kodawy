@@ -571,6 +571,44 @@ function migrate4(){
   DB.set("mig4_v2", true);
 }
 seed();
+const SEED_CPP_V1 = { id:"cpp", title:"لغة C++ من الصفر", desc:"١٢ درس بصوت عربي: من أول سطر كود لحد مشروع كامل بلغة C++ — الكلاسات، الوراثة، الذاكرة، المكتبة القياسية، والقوالب.", level:"مبتدئ", color:"#a78bfa", badge:"C++",
+  lessons:[
+    {id:"cpp01", stage:"المرحلة ١: من C لـ C++", title:"الدرس 1: مقدمة وليه C++", type:"video", dur:"4:39", vid:"video/10-kodawy-full-cpp01-intro.mp4"},
+    {id:"cpp02", stage:"المرحلة ١: من C لـ C++", title:"الدرس 2: الطباعة والقراءة و std::string", type:"video", dur:"5:18", vid:"video/12-kodawy-full-cpp02-io-string.mp4"},
+    {id:"cpp03", stage:"المرحلة ١: من C لـ C++", title:"الدرس 3: المراجع و const", type:"video", dur:"5:22", vid:"video/13-kodawy-full-cpp03-references.mp4"},
+    {id:"cpp04", stage:"المرحلة ٢: الكلاسات والكائنات", title:"الدرس 4: أول كلاس", type:"video", dur:"5:27", vid:"video/14-kodawy-full-cpp04-first-class.mp4"},
+    {id:"cpp05", stage:"المرحلة ٢: الكلاسات والكائنات", title:"الدرس 5: الباني والهادم", type:"video", dur:"5:25", vid:"video/15-kodawy-full-cpp05-ctor-dtor.mp4"},
+    {id:"cpp06", stage:"المرحلة ٢: الكلاسات والكائنات", title:"الدرس 6: الوراثة وتعدد الأشكال", type:"video", dur:"5:19", vid:"video/16-kodawy-full-cpp06-inheritance.mp4"},
+    {id:"cpp07", stage:"المرحلة ٣: الذاكرة والمكتبة القياسية", title:"الدرس 7: الذاكرة والمؤشرات الذكية", type:"video", dur:"5:08", vid:"video/17-kodawy-full-cpp07-memory.mp4"},
+    {id:"cpp08", stage:"المرحلة ٣: الذاكرة والمكتبة القياسية", title:"الدرس 8: المتجهات والمصفوفات", type:"video", dur:"5:11", vid:"video/18-kodawy-full-cpp08-vector.mp4"},
+    {id:"cpp09", stage:"المرحلة ٣: الذاكرة والمكتبة القياسية", title:"الدرس 9: المكتبة القياسية والخوارزميات", type:"video", dur:"5:13", vid:"video/19-kodawy-full-cpp09-stl.mp4"},
+    {id:"cpp10", stage:"المرحلة ٤: القوالب والملفات والمشروع", title:"الدرس 10: القوالب", type:"video", dur:"5:08", vid:"video/20-kodawy-full-cpp10-templates.mp4"},
+    {id:"cpp11", stage:"المرحلة ٤: القوالب والملفات والمشروع", title:"الدرس 11: قراءة وكتابة الملفات", type:"video", dur:"5:12", vid:"video/21-kodawy-full-cpp11-files.mp4"},
+    {id:"cpp12", stage:"المرحلة ٤: القوالب والملفات والمشروع", title:"الدرس 12: المشروع الختامي", type:"video", dur:"5:17", vid:"video/22-kodawy-full-cpp12-project.mp4"}
+  ]};
+
+// ---- v7: C++ becomes a normal course in the list + approved progressive order ----
+const ORDER_V7 = ["c", "cpp", "csharp", "fundamentals", "python", "java", "html-css", "js", "sql"];
+function orderCoursesV7(courses){
+  const rank = id => { const i = ORDER_V7.indexOf(id); return i < 0 ? 999 : i; };
+  return courses.slice().sort((a,b)=> rank(a.id) - rank(b.id));
+}
+function migrate12(){
+  if(DB.get("seeded_v7")) return;
+  let courses = DB.get("courses", []);
+  const cur = courses.find(c=>c.id==="cpp");
+  if(!cur){
+    courses.push(JSON.parse(JSON.stringify(SEED_CPP_V1)));
+  } else {
+    cur.title = SEED_CPP_V1.title; cur.desc = SEED_CPP_V1.desc;
+    cur.level = SEED_CPP_V1.level; cur.color = SEED_CPP_V1.color; cur.badge = SEED_CPP_V1.badge;
+    cur.lessons = JSON.parse(JSON.stringify(SEED_CPP_V1.lessons));
+  }
+  courses = orderCoursesV7(courses);
+  DB.set("courses", courses);
+  DB.set("seeded_v7", true);
+}
+
 migrate();
 migrate3();
 migrate4();
@@ -604,6 +642,7 @@ migrate6();
 migrate7();
 migrate8();
 migrate9();
+migrate12();
 applyVideos();
 </script>
 <script>
@@ -808,7 +847,7 @@ function vLesson(cid,lid){
       ${done
         ? `<span class="tag tag-beg" style="font-size:1rem;padding:.5rem 1.2rem">✓ خلّصت الدرس ده</span>`
         : `<button class="btn btn-primary" onclick="completeLesson('${cid}','${lid}')">أكملت الدرس ✓</button>`}
-      <button class="btn btn-ghost" style="border-color:var(--violet)" onclick="kodiQuiz('${cid}','${lid}')">🤖 Test your understanding with Kodi</button>
+      <button class="btn btn-ghost" style="border-color:var(--violet)" onclick="kodiQuiz('${cid}','${lid}')">🤖 اختبر فهمك مع كودي</button>
       <a class="btn btn-ghost" href="#/course/${cid}">ارجع للدورة</a>
     </div>
   </div></section>`;
@@ -1607,12 +1646,12 @@ function kodiFmt(t){
 }
 function kodiRenderAll(){
   const box = document.getElementById("kodi-msgs"); if(!box) return;
-  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">Kodi is typing…</div>`:"");
+  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">كودي بيكتب…</div>`:"");
   box.scrollTop = box.scrollHeight;
   const md = document.getElementById("kodi-mode");
   if(md) md.textContent = kodiMode==="quiz" ? `Understanding check: ${kodiLessonTitle()}` : "Ask me anything";
 }
-async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi محتاج إنترنت عشان يرد. الدروس والتمارين شغالة offline عادي."); return; }
+async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 كودي محتاج إنترنت عشان يرد. الدروس والتمارين شغالة offline عادي."); return; }
   
   const inp = document.getElementById("kodi-in");
   const txt = kickoff ? "" : inp.value.trim();
@@ -1664,7 +1703,7 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
 (function(){
   const fab = document.createElement("button");
   fab.id = "kodi-fab"; fab.className = "kodi-fab";
-  fab.innerHTML = `🤖 Ask Kodi`;
+  fab.innerHTML = `🤖 اسأل كودي`;
   fab.onclick = () => kodiOpen("free");
   document.body.appendChild(fab);
   const p = document.createElement("div");
@@ -1672,12 +1711,12 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
   p.innerHTML = `
     <div class="kodi-head">
       <div class="kodi-ava">K</div>
-      <div><div class="kodi-title">Kodi <span class="kodi-badge">Kodawy Assistant</span></div>
-      <div class="kodi-sub" id="kodi-mode">Ask anything about coding</div></div>
+      <div><div class="kodi-title">كودي <span class="kodi-badge">مساعد كوداوي</span></div>
+      <div class="kodi-sub" id="kodi-mode">اسأل عن أي حاجة في البرمجة</div></div>
       <button class="kodi-close" onclick="kodiClose()">×</button>
     </div>
     <div class="kodi-msgs" id="kodi-msgs"></div>
-    <div class="kodi-input"><input id="kodi-in" dir="auto" placeholder="Type your question..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">Send</button></div>`;
+    <div class="kodi-input"><input id="kodi-in" dir="auto" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">إرسال</button></div>`;
   document.body.appendChild(p);
   if(kodiStore().length===0) kodiPush("a", `أهلًا! أنا ${KODI.name}، مساعدك في كوداوي. اسألني أي حاجة عن الكورسات أو البرمجة.`);
 })();
