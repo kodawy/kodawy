@@ -474,6 +474,20 @@ const SEED_C_V4 = { id:"c", title:"لغة C من الصفر", desc:"١٢ درس 
     {id:"c11", stage:"المرحلة ٤: الهياكل والملفات", title:"الدرس 11: الملفات", type:"video", dur:"4:54", vid:"video/17-kodawy-full-c11-files.mp4"},
     {id:"c12", stage:"المرحلة ٤: الهياكل والملفات", title:"الدرس 12: المشروع الختامي", type:"video", dur:"4:04", vid:"video/18-kodawy-full-c12-project.mp4"}
   ]};
+function migrate9(){
+  if(DB.get("mig9_v1")) return;
+  let courses = DB.get("courses", []);
+  let ch = false;
+  courses.forEach(c=>{
+    if(c.id!=="c" || !c.lessons) return;
+    c.lessons.forEach(l=>{
+      const m = SEED_C_V4.lessons.find(x=>x.id===l.id);
+      if(m && l.dur!==m.dur){ l.dur = m.dur; ch = true; }
+    });
+  });
+  if(ch) DB.set("courses", courses);
+  DB.set("mig9_v1", true);
+}
 function migrate8(){
   if(DB.get("mig8_v1")) return;
   let courses = DB.get("courses", []);
@@ -589,6 +603,7 @@ migrate5();
 migrate6();
 migrate7();
 migrate8();
+migrate9();
 applyVideos();
 </script>
 <script>
