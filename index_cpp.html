@@ -529,7 +529,8 @@ function migrate10(){
   if(DB.get("mig10_v1")) return;
   let courses = DB.get("courses", []);
   courses = courses.filter(c=>c.id!=="cpp");
-  courses.push(SEED_CPP_V1);
+  const _p = courses.findIndex(c=>c.id==="c");
+  if(_p >= 0) courses.splice(_p+1, 0, SEED_CPP_V1); else courses.push(SEED_CPP_V1);
   DB.set("courses", courses);
   DB.set("mig10_v1", true);
 }
@@ -643,7 +644,20 @@ migrate8();
 migrate9();
 migrate10();
 migrate11();
+
+// ---- v7: keep the approved progressive order on this page too ----
+const ORDER_V7 = ["c", "cpp", "csharp", "fundamentals", "python", "java", "html-css", "js", "sql"];
+function migrate12(){
+  if(DB.get("seeded_v7")) return;
+  let courses = DB.get("courses", []);
+  const rank = id => { const i = ORDER_V7.indexOf(id); return i < 0 ? 999 : i; };
+  courses = courses.slice().sort((a,b)=> rank(a.id) - rank(b.id));
+  DB.set("courses", courses);
+  DB.set("seeded_v7", true);
+}
+
 applyVideos();
+migrate12();
 </script>
 <script>
 "use strict";
@@ -847,7 +861,7 @@ function vLesson(cid,lid){
       ${done
         ? `<span class="tag tag-beg" style="font-size:1rem;padding:.5rem 1.2rem">✓ خلّصت الدرس ده</span>`
         : `<button class="btn btn-primary" onclick="completeLesson('${cid}','${lid}')">أكملت الدرس ✓</button>`}
-      <button class="btn btn-ghost" style="border-color:var(--violet)" onclick="kodiQuiz('${cid}','${lid}')">🤖 Test your understanding with Kodi</button>
+      <button class="btn btn-ghost" style="border-color:var(--violet)" onclick="kodiQuiz('${cid}','${lid}')">🤖 اختبر فهمك مع كودي</button>
       <a class="btn btn-ghost" href="#/course/${cid}">ارجع للدورة</a>
     </div>
   </div></section>`;
@@ -1580,12 +1594,12 @@ function kodiFmt(t){
 }
 function kodiRenderAll(){
   const box = document.getElementById("kodi-msgs"); if(!box) return;
-  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">Kodi is typing…</div>`:"");
+  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">كودي بيكتب…</div>`:"");
   box.scrollTop = box.scrollHeight;
   const md = document.getElementById("kodi-mode");
   if(md) md.textContent = kodiMode==="quiz" ? `Understanding check: ${kodiLessonTitle()}` : "Ask me anything";
 }
-async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi محتاج إنترنت عشان يرد. الدروس والتمارين شغالة offline عادي."); return; }
+async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 كودي محتاج إنترنت عشان يرد. الدروس والتمارين شغالة offline عادي."); return; }
   
   const inp = document.getElementById("kodi-in");
   const txt = kickoff ? "" : inp.value.trim();
@@ -1627,7 +1641,7 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
 (function(){
   const fab = document.createElement("button");
   fab.id = "kodi-fab"; fab.className = "kodi-fab";
-  fab.innerHTML = `🤖 Ask Kodi`;
+  fab.innerHTML = `🤖 اسأل كودي`;
   fab.onclick = () => kodiOpen("free");
   document.body.appendChild(fab);
   const p = document.createElement("div");
@@ -1635,12 +1649,12 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 Kodi 
   p.innerHTML = `
     <div class="kodi-head">
       <div class="kodi-ava">K</div>
-      <div><div class="kodi-title">Kodi <span class="kodi-badge">Kodawy Assistant</span></div>
-      <div class="kodi-sub" id="kodi-mode">Ask anything about coding</div></div>
+      <div><div class="kodi-title">كودي <span class="kodi-badge">مساعد كوداوي</span></div>
+      <div class="kodi-sub" id="kodi-mode">اسأل عن أي حاجة في البرمجة</div></div>
       <button class="kodi-close" onclick="kodiClose()">×</button>
     </div>
     <div class="kodi-msgs" id="kodi-msgs"></div>
-    <div class="kodi-input"><input id="kodi-in" dir="auto" placeholder="Type your question..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">Send</button></div>`;
+    <div class="kodi-input"><input id="kodi-in" dir="auto" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')kodiSend(false)"><button onclick="kodiSend(false)">إرسال</button></div>`;
   document.body.appendChild(p);
   if(kodiStore().length===0) kodiPush("a", `أهلًا! أنا ${KODI.name}، مساعدك في كوداوي. اسألني أي حاجة عن الكورسات أو البرمجة.`);
 })();
