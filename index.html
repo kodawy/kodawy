@@ -624,6 +624,18 @@ const SEED_CS_V8 = { id:"csharp", title:"C# من الصفر", desc:"١٢ درس 
     {id:"cs11", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 11: الملفات و LINQ", type:"video", dur:"قريبًا"},
     {id:"cs12", stage:"المرحلة ٤: الملفات والمشروع", title:"الدرس 12: المشروع الختامي", type:"video", dur:"قريبًا"}
   ]};
+function migrate14(){
+  if(DB.get("seeded_v9")) return;
+  let courses = DB.get("courses", []);
+  const c = courses.find(x=>x.id==="csharp");
+  if(c){
+    const l = (c.lessons||[]).find(x=>x.id==="cs09");
+    if(l){ l.dur="6:20"; l.vid="video/1-8-cs9.mp4"; }
+    DB.set("courses", courses);
+  }
+  DB.set("seeded_v9", true);
+}
+
 function migrate13(){
   if(DB.get("seeded_v8")) return;
   let courses = DB.get("courses", []);
@@ -669,6 +681,7 @@ migrate8();
 migrate9();
 migrate12();
 migrate13();
+migrate14();
 applyVideos();
 </script>
 <script>
