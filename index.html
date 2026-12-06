@@ -744,6 +744,21 @@ migrate15();
 migrate16();
 migrate17();
 migrate18();
+function syncPhpVideos(){
+  let courses = DB.get("courses", []);
+  const c = courses.find(x=>x.id==="php");
+  if(!c) return;
+  c.lessons = c.lessons || [];
+  let changed = false;
+  (SEED_PHP_V1.lessons||[]).forEach(sl=>{
+    if(!sl.vid) return;
+    const l = c.lessons.find(x=>x.id===sl.id);
+    if(!l){ c.lessons.push({id:sl.id, stage:sl.stage, title:sl.title, type:"video", dur:sl.dur, vid:sl.vid}); changed = true; return; }
+    if(l.vid !== sl.vid || l.dur !== sl.dur){ l.vid = sl.vid; l.dur = sl.dur; changed = true; }
+  });
+  if(changed) DB.set("courses", courses);
+}
+syncPhpVideos();
 applyVideos();
 </script>
 <script>
