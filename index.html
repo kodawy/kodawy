@@ -639,7 +639,7 @@ function migrate15(){
 const SEED_PHP_V1 = { id:"php", title:"لغة PHP من الصفر", desc:"١٢ درس بصوت عربي: من أول سطر كود لحد تطبيق كامل بـ PHP — المتغيرات، المصفوفات، الفورمات، الملفات، الجلسات، وقاعدة البيانات.", level:"مبتدئ", color:"#8892bf", badge:"PHP",
   lessons:[
     {id:"php01", stage:"المرحلة ١: البداية", title:"الدرس 1: مقدمة في PHP وتجهيز البيئة", type:"video", dur:"10:27", vid:"video/2-23-kodawy-full-php01.mp4"},
-    {id:"php02", stage:"المرحلة ١: البداية", title:"الدرس 2: المتغيرات والأنواع", type:"video", dur:"قريبًا"},
+    {id:"php02", stage:"المرحلة ١: البداية", title:"الدرس 2: المتغيرات والأنواع", type:"video", dur:"8:51", vid:"video/2-kodawy-full-php02.mp4"},
     {id:"php03", stage:"المرحلة ١: البداية", title:"الدرس 3: النصوص والمصفوفات", type:"video", dur:"قريبًا"},
     {id:"php04", stage:"المرحلة ٢: القرارات والتكرار", title:"الدرس 4: الشروط", type:"video", dur:"قريبًا"},
     {id:"php05", stage:"المرحلة ٢: القرارات والتكرار", title:"الدرس 5: الحلقات", type:"video", dur:"قريبًا"},
@@ -717,9 +717,21 @@ migrate8();
 migrate9();
 migrate12();
 migrate13();
+function migrate17(){
+  if(DB.get("seeded_v12")) return;
+  let courses = DB.get("courses", []);
+  const c = courses.find(x=>x.id==="php");
+  if(c){
+    const l = (c.lessons||[]).find(x=>x.id==="php02");
+    if(l){ l.dur="8:51"; l.vid="video/2-kodawy-full-php02.mp4"; }
+    DB.set("courses", courses);
+  }
+  DB.set("seeded_v12", true);
+}
 migrate14();
 migrate15();
 migrate16();
+migrate17();
 applyVideos();
 </script>
 <script>
