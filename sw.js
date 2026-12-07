@@ -1,7 +1,8 @@
-const CACHE = "kodawy-v17";
+const CACHE = "kodawy-v18";
 const SHELL = [
   "./",
   "index.html",
+  "quiz.js",
   "manifest.webmanifest",
   "fonts.css",
   "vaz-arabic.woff2",
