@@ -2,12 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f1a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="كوداوي">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kodawy | كوداوي — اتعلم برمجة</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%237c5cff"/><stop offset="1" stop-color="%2322d3ee"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(%23g)"/><text x="32" y="42" font-family="monospace" font-size="26" font-weight="bold" fill="white" text-anchor="middle">&lt;/&gt;</text></svg>'>
@@ -257,6 +259,45 @@ body.offline #offline-bar{display:block}body.offline{padding-bottom:3.6rem}body.
 .course-card .btn-ghost{color:#0b0f1a!important;border-color:#c9d3ee!important;background:#fff!important}
 .course-card .tag{background:#e2e8fb!important;color:#0e7490!important;border:1px solid #d7ddef!important;font-weight:700}
 html,body{overflow-x:hidden}
+
+/* ---- app mode: splash + standalone tweaks ---- */
+#app-splash{position:fixed;inset:0;z-index:99999;background:#0b0f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;transition:opacity .5s ease,visibility .5s ease}
+#app-splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#app-splash .as-logo{width:96px;height:96px;border-radius:24px;background:linear-gradient(120deg,#7c5cff,#22d3ee);display:flex;align-items:center;justify-content:center;font-family:monospace;font-weight:700;font-size:30px;color:#fff;box-shadow:0 14px 44px rgba(124,92,255,.38)}
+#app-splash .as-name{font-size:1.3rem;font-weight:800;letter-spacing:.4px}
+#app-splash .as-sub{color:var(--muted);font-size:.85rem;margin-top:-.6rem}
+html.app-mode #install-btn{display:none !important}
+html.app-mode .nav{padding-top:env(safe-area-inset-top,0px)}
+html.app-mode body{padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* ---- app shell: bottom tabs ---- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:none;background:#0c1220;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border-radius:14px;color:var(--muted);font-size:.68rem;font-weight:600;text-decoration:none;transition:color .18s ease}
+.tabbar svg{width:22px;height:22px}
+.tabbar a.on{color:#22d3ee}
+.tabbar a.on svg{filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
+.tabbar a:active{background:rgba(124,92,255,.12)}
+@media (max-width:760px){
+  .tabbar{display:flex}
+  .nav-in{height:56px;padding-inline:16px}
+  .nav-links{display:none !important}
+  .footer{display:none}
+  body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .kodi-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));inset-inline-start:auto;inset-inline-end:16px;padding:.6rem .95rem;font-size:.85rem;box-shadow:0 8px 24px rgba(124,92,255,.4)}
+  .hero{padding:3.2rem 0 2.4rem}
+  .hero-stats{margin-top:2rem}
+  .hero p{margin:1rem auto 1.6rem}
+}
+html.app-mode .tabbar{display:flex}
+html.app-mode .nav-links{display:none !important}
+html.app-mode .footer{display:none}
+html.app-mode body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+html.app-mode .kodi-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));inset-inline-start:auto;inset-inline-end:16px;padding:.6rem .95rem;font-size:.85rem;box-shadow:0 8px 24px rgba(124,92,255,.4)}
+html.app-mode .nav-in{padding-inline:16px}
+html.app-mode .hero{padding:3.2rem 0 2.4rem}
+html.app-mode .hero-stats{margin-top:2rem}
+html.app-mode .hero p{margin:1rem auto 1.6rem}
+html.app-mode body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
 <style id="kdv-card-a">
 .kdv-a{max-width:640px;direction:rtl;background:linear-gradient(160deg,#08281e,#0b3b2b 60%,#0d4a34);border:1px solid rgba(214,178,106,.45);border-radius:18px;padding:20px 18px;box-shadow:0 12px 30px rgba(0,0,0,.35);color:#eef7f1;position:relative;overflow:hidden;box-sizing:border-box}
@@ -283,6 +324,7 @@ html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
+<div id="app-splash" aria-hidden="true"><div class="as-logo">&lt;/&gt;</div><div class="as-name">كوداوي</div><div class="as-sub">اتعلم برمجة بالعربي</div></div>
 <nav class="nav"><div class="container nav-in" id="nav"></div></nav>
 <div id="offline-bar">📴 أنت offline دلوقتي — الدروس المكتوبة والتمارين شغالة عادي، الفيديوهات بس محتاجة نت.</div>
 <main id="app"></main>
@@ -1641,6 +1683,40 @@ window.addEventListener("online", ()=>{ syncOffline(); render(); });
 window.addEventListener("offline", ()=>{ syncOffline(); render(); });
 syncOffline();
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+/* ---- app mode boot ---- */
+(function(){
+  try{
+    const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if(standalone) document.documentElement.classList.add("app-mode");
+  }catch(e){}
+  const sp = document.getElementById("app-splash");
+  if(sp){
+    const t0 = Date.now();
+    const hide = ()=>{
+      const wait = Math.max(0, 700 - (Date.now() - t0));
+      setTimeout(()=>{ sp.classList.add("hide"); setTimeout(()=>{ try{ sp.remove(); }catch(e){} }, 650); }, wait);
+    };
+    if(document.readyState === "complete") hide(); else window.addEventListener("load", hide, {once:true});
+    setTimeout(hide, 2600);
+  }
+})();
+/* ---- bottom tabs sync ---- */
+function syncTabs(){
+  const h = location.hash || "#/";
+  const acc = document.querySelector('#tabbar a[data-tab="account"]');
+  try{ if(acc && typeof currentUser === "function"){ acc.setAttribute("href", currentUser() ? "#/dashboard" : "#/login"); } }catch(e){}
+  document.querySelectorAll("#tabbar a").forEach(a=>{
+    const t = a.getAttribute("data-tab"); let on = false;
+    if(t === "home") on = (h === "#/" || h === "" || h === "#");
+    else if(t === "courses") on = h.indexOf("#/course") === 0 || h.indexOf("#/lesson") === 0 || h.indexOf("#/quiz") === 0;
+    else if(t === "editor") on = h.indexOf("#/editor") === 0;
+    else if(t === "account") on = h.indexOf("#/dashboard") === 0 || h.indexOf("#/login") === 0 || h.indexOf("#/signup") === 0 || h.indexOf("#/admin") === 0;
+    a.classList.toggle("on", on);
+  });
+}
+window.addEventListener("hashchange", syncTabs);
+document.addEventListener("DOMContentLoaded", syncTabs);
+setTimeout(syncTabs, 300);
 window.addEventListener("hashchange", render);
 render();
 </script>
@@ -2017,5 +2093,11 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 كو�
   });
 })();
 </script>
+<nav class="tabbar" id="tabbar" aria-label="تنقل التطبيق">
+  <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>الرئيسية</span></a>
+  <a href="#/courses" data-tab="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14.5H5.5A1.5 1.5 0 0 0 4 20z"/><path d="M4 18.5A1.5 1.5 0 0 1 5.5 17H19"/></svg><span>الدورات</span></a>
+  <a href="#/editor" data-tab="editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/></svg><span>المحرر</span></a>
+  <a href="#/dashboard" data-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20c1.3-3.6 4-5.2 7.5-5.2S18.2 16.4 19.5 20"/></svg><span>حسابي</span></a>
+</nav>
 </body>
   </html>
