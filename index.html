@@ -1625,8 +1625,8 @@ render();
 
 <script>
 /* ================= Kodi AI assistant ================= */
-const KODI = { name:"كودي", key:"proxy", models:["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash","gemma-4-26b-a4b-it","gemma-4-31b-it"], maxFree:50, maxQuiz:25, maxPerDay:50, timeoutMs:12000, gemmaMs:20000, totalMs:45000, cooldownMs:900000 };
-let kodiMode = "free", kodiCtx = null, kodiBusy = false;
+const KODI = { name:"كودي", key:"proxy", models:["gemma-4-26b-a4b-it","gemma-4-31b-it","gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.8-flash"], maxFree:50, maxQuiz:25, maxPerDay:50, timeoutMs:16000, gemmaMs:12000, totalMs:40000, cooldownMs:20000 };
+let kodiMode = "free", kodiCtx = null, kodiBusy = false, kodiNote = "";
 const kodiKeyName = () => kodiMode==="quiz" ? "chat_quiz" : "chat_free";
 const kodiStore = () => DB.get(kodiKeyName(), []);
 const kodiSaveStore = m => DB.set(kodiKeyName(), m.slice(-30));
@@ -1816,9 +1816,10 @@ function kodiBusyMsg(){ return "كودي مشغول شوية دلوقتي. جر�
 function kodiQuotaRefund(){ try{ const k=kodiQuotaStore(); const q=DB.get(k,{d:"",n:0}); if(q.d===kodiToday()&&q.n>0) DB.set(k,{d:q.d,n:q.n-1}); }catch(e){} }
 function kodiCool(){ try{ const u=Number(DB.get("kodi_cool",0))||0; return u>Date.now()? u : 0; }catch(e){ return 0; } }
 function kodiCoolSet(){ try{ DB.set("kodi_cool", Date.now()+(KODI.cooldownMs||900000)); }catch(e){} }
-function kodiCoolMsg(){ const m=Math.max(1,Math.round((kodiCool()-Date.now())/60000)); return "كودي مشغول دلوقتي. جرب تاني بعد "+m+" دقيقة، وهتلاقي كل حاجة زي ما هي."; }
+function kodiCoolMsg(){ const s=Math.max(1,Math.round((kodiCool()-Date.now())/1000)); return "كودي مشغول لحظة. سؤالك زي ما هو في الخانة — دوس \u00abإرسال\u00bb بعد "+s+" ثانية."; }
 function kodiSlowMsg(){ return "كودي بيأخذ وقت أطول من المعتاد دلوقتي. جرب تاني بعد شوية."; }
 function kodiNetMsg(){ return "معلش، مش قادر أرد دلوقتي. جرب تاني بعد شوية."; }
+function kodiFailMsg(timedOut,saw429){ if(timedOut) return "الموديل أخد وقت أطول من المعتاد. سؤالك لسه في الخانة — دوس \u00abإرسال\u00bb وهحاول تاني."; if(saw429) return "كودي مشغول شوية دلوقتي. سؤالك لسه في الخانة — دوس \u00abإرسال\u00bb بعد لحظة."; return "مش قادر أوصل للموديل دلوقتي. سؤالك لسه في الخانة — دوس \u00abإرسال\u00bb وهحاول تاني."; }
 const KODI_RUDE = /(?:^|[\s.!؟,،])(?:انت|انتي|أنت|أنتي|انتو|يا)\s+(?:غبي|غبية|غبيه|احمق|أحمق|اهبل|عبيط|حمار|تافه|حقير|بليد|كلب|زفت|مقرف|معتوه|مغفل|عرص|خول|شرموط)|(?:^|\s)(?:غبي|غبيه|عبيط|اهبل|احمق|حمار|تافه|حقير|بليد|معتوه|مغفل|عرص|خول|شرموط)(?:\s|$|[.!؟])|مش\s+بتنفع|مبتنفعش|مش\s+نافع|كودي\s+فاشل|الموقع\s+فاشل|المنصه\s+فاشله/i;
 function kodiRudeCheck(t){
   let s = String(t||"").toLowerCase().replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0649/g,"\u064a").replace(/\u0629/g,"\u0647");
@@ -1835,7 +1836,7 @@ function kodiRudeMsg(){
   return "معلش، مش هرد على الكلام ده. "+tail;
 }
 function kodiHash(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return h; }
-function kodiCacheKey(t){ const scope = kodiMode==="quiz" ? ("q:"+(kodiCtx?kodiCtx.cid+"/"+kodiCtx.lid:"")) : "f"; return "kc_"+Math.abs(kodiHash(scope+"|"+String(t).toLowerCase().trim())).toString(36); }
+function kodiCacheKey(t){ const scope = kodiMode==="quiz" ? ("q:"+(kodiCtx?kodiCtx.cid+"/"+kodiCtx.lid:"")) : "f"; return "kc2_"+Math.abs(kodiHash(scope+"|"+String(t).toLowerCase().trim())).toString(36); }
 function kodiCacheGet(t){ try{ const o=DB.get(kodiCacheKey(t),null); if(!o||!o.a) return null; if(Date.now()-(o.ts||0)>7*864e5) return null; return o.a; }catch(e){ return null; } }
 function kodiCacheSet(t,a){ try{ if(!a||a.length<24) return; DB.set(kodiCacheKey(t),{a:a,ts:Date.now()}); }catch(e){} }
 
@@ -1869,7 +1870,7 @@ function kodiFmt(t){
 }
 function kodiRenderAll(){
   const box = document.getElementById("kodi-msgs"); if(!box) return;
-  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">كودي بيكتب…</div>`:"");
+  box.innerHTML = kodiStore().map(x=>`<div class="kodi-msg ${x.r}">${kodiFmt(x.t)}</div>`).join("") + (kodiBusy?`<div class="kodi-typing">${kodiNote||"كودي بيكتب…"}</div>`:"");
   box.scrollTop = box.scrollHeight;
   const md = document.getElementById("kodi-mode");
   if(md) md.textContent = kodiMode==="quiz" ? `Understanding check: ${kodiLessonTitle()}` : "Ask me anything";
@@ -1881,47 +1882,65 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 كو�
   if(!kickoff && !txt) return;
   if(kodiBusy) return;
   if(!kickoff && !kodiQuotaOk()){ kodiPush("a",kodiQuotaMsg()); return; }
-  if(!kickoff && kodiCool()){ kodiPush("u",txt); inp.value=""; kodiPush("a",kodiCoolMsg()); return; }
+  if(!kickoff && kodiCool()){ kodiPush("u",txt); kodiPush("a",kodiCoolMsg()); return; }
   if(!kickoff && kodiRudeCheck(txt)){ kodiPush("u",txt); inp.value=""; kodiPush("a",kodiRudeMsg()); return; }
-  if(!kickoff){
-    const vr = kodiVideoReply(txt);
-    if(vr){ kodiPush("u",txt); inp.value="";
-      kodiPush("a", `أكيد! ده فيديو "${vr.l}" من كورس "${vr.c}":\nhttps://kodawy.github.io/kodawy/#/lesson/${vr.cid}/${vr.lid}\n\nلو حابب أشرحلك النقطة دي بالكلام كمان، اسألني.`);
-      return; }
-  }
+  const kodiVr = kickoff ? null : kodiVideoReply(txt);
   if(!kickoff){ const hit=kodiCacheGet(txt); if(hit){ kodiPush("u",txt); inp.value=""; kodiPush("a",hit); return; } }
   if(!kickoff){ kodiPush("u",txt); kodiQuotaBump(); inp.value=""; }
   if(!KODI.key){
     if(!kickoff) setTimeout(()=>kodiPush("a","لسه بيتم تفعيلي رسمي، قريب جدًا هرد عليك بإجابات كاملة."),400);
     return;
   }
-  kodiBusy = true; kodiRenderAll();
-  const hist = kodiStore().slice(-12).map(x=>({role:x.r==="u"?"user":"model",parts:[{text:x.t}]}));
+  kodiBusy = true; kodiNote = "كودي بيكتب…"; kodiRenderAll();
+  const hist = kodiStore().slice(-8).map(x=>({role:x.r==="u"?"user":"model",parts:[{text:x.t}]}));
   if(kickoff) hist.push({role:"user",parts:[{text:"(ابدأ اختبار الفهم بأول سؤال قصير)"}]});
   let reply = null, saw429 = false, timedOut = false, netErr = false;
   const t0 = Date.now();
-  for(const model of KODI.models){
-    if(Date.now()-t0 > (KODI.totalMs||45000)){ timedOut = true; break; }
+  const noteTimer = setInterval(()=>{
+    const el = Date.now()-t0;
+    const n = el>18000 ? "بحاول تاني…" : (el>7000 ? "لسه بجاوب، ثانية…" : "كودي بيكتب…");
+    if(kodiNote!==n){ kodiNote = n; kodiRenderAll(); }
+  }, 1500);
+  const kodiAskOne = async (model, ms) => {
     let ctl = null; try{ ctl = new AbortController(); }catch(_){}
-    const perMs = /^gemma/.test(model) ? (KODI.gemmaMs||20000) : (KODI.timeoutMs||15000);
-    const tid = setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(_){} }, perMs);
+    const tid = setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(_){} }, ms);
     try{
       const opts = {method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
         body:JSON.stringify({t:"kodi",m:model,dev:(typeof devId==="function"?devId():""),s:kodiSys(),c:hist})};
       if(ctl) opts.signal = ctl.signal;
       const res = await fetch(STATS_URL,opts);
       let pj=null; try{ pj=await res.clone().json(); }catch(_){ }
-      if(pj&&pj.code===429){ saw429 = true; continue; }
-      if(!pj||!pj.ok){ continue; }
-      reply = (pj.text||"").trim()||null;
-      if(reply) break;
-    }catch(e){ if(e && e.name==="AbortError") timedOut = true; else netErr = true; }
+      if(pj&&pj.code===429){ saw429 = true; return null; }
+      if(!pj){ netErr = true; return null; }
+      if(!pj.ok){ return null; }
+      return (pj.text||"").trim()||null;
+    }catch(e){ if(e && e.name==="AbortError") timedOut = true; else netErr = true; return null; }
     finally{ clearTimeout(tid); }
+  };
+  let kodiBest = ""; try{ kodiBest = DB.get("kodi_best","")||""; }catch(_){}
+  const kodiFast = [kodiBest,"gemma-4-26b-a4b-it","gemma-4-31b-it","gemini-3.5-flash-lite"].filter((m,i,a)=>m && a.indexOf(m)===i);
+  const kodiPasses = [kodiFast, KODI.models];
+  for(let p=0; p<kodiPasses.length && !reply; p++){
+    if(p){ kodiNote = "بحاول تاني…"; kodiRenderAll(); await new Promise(r=>setTimeout(r,1200)); }
+    for(const model of kodiPasses[p]){
+      if(Date.now()-t0 > (KODI.totalMs||40000)) break;
+      const perMs = /^gemma/.test(model) ? (KODI.gemmaMs||12000) : (KODI.timeoutMs||16000);
+      reply = await kodiAskOne(model, perMs);
+      if(reply){ try{ DB.set("kodi_best", model); }catch(_){} break; }
+    }
   }
+  clearInterval(noteTimer); kodiNote = "";
   kodiBusy = false; kodiRenderAll();
   if(!kickoff && !reply){ kodiQuotaRefund(); if(saw429 && !timedOut) kodiCoolSet(); }
-  if(reply){ reply = reply.replace(/^\s*\d{1,3}\s*\n+/,"").trim() || reply; if(!kickoff) kodiCacheSet(txt, reply); }
-  kodiPush("a", reply || (timedOut ? kodiSlowMsg() : (saw429 ? kodiBusyMsg() : kodiNetMsg())));
+  if(reply){ reply = reply.replace(/^\s*\d{1,3}\s*\n+/,"").trim() || reply;
+    if(kodiVr && reply.indexOf(kodiVr.lid)<0 && reply.indexOf(kodiVr.l)<0) reply += `\n\n🎬 الدرس الكامل: "${kodiVr.l}" من كورس "${kodiVr.c}"\nhttps://kodawy.github.io/kodawy/#/lesson/${kodiVr.cid}/${kodiVr.lid}`;
+    if(!kickoff) kodiCacheSet(txt, reply); }
+  if(!kickoff && !reply && kodiVr){
+    kodiPush("a", `ده فيديو "${kodiVr.l}" من كورس "${kodiVr.c}":\nhttps://kodawy.github.io/kodawy/#/lesson/${kodiVr.cid}/${kodiVr.lid}\n\nولو لسه محتاج شرح بالكلام، ابعتلي السؤال تاني.`);
+    return;
+  }
+  if(!kickoff && !reply && inp) inp.value = txt;
+  kodiPush("a", reply || kodiFailMsg(timedOut, saw429));
 }
 (function(){
   const fab = document.createElement("button");
