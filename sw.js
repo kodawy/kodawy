@@ -1,4 +1,4 @@
-const CACHE = "kodawy-v23";
+const CACHE = "kodawy-v24";
 const SHELL = [
   "./",
   "index.html",
@@ -8,7 +8,10 @@ const SHELL = [
   "vaz-arabic.woff2",
   "vaz-latin.woff2",
   "icon-192.png",
-  "icon-512.png"
+  "icon-512.png",
+  "icon-192-maskable.png",
+  "icon-512-maskable.png",
+  "apple-touch-icon.png"
 ];
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
