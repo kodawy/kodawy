@@ -163,6 +163,7 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .foot-nums{display:flex;gap:.6rem;align-items:center;font-size:.9rem}
 .foot-nums a{color:var(--cyan)}
 a[href^="tel:"]{white-space:nowrap;unicode-bidi:isolate}
+@media(max-width:520px){#contact-sec .tel-sep{display:none}}
 .foot-line{height:1px;max-width:22rem;margin:0 auto 1rem;background:linear-gradient(90deg,transparent,var(--line),transparent)}
 .foot-copy{font-size:.85rem}
 .foot-ver{display:inline-block;margin-top:.7rem;padding:.2rem .9rem;border:1px solid var(--line);border-radius:999px;font-size:.78rem;color:var(--muted);background:var(--card)}
@@ -914,7 +915,7 @@ function vLanding(){
       <div style="flex:1;min-width:220px">
         <h3>كريم أحمد <span class="en" style="color:var(--muted);font-weight:600;font-size:.9em">Kareem Ahmad</span></h3>
         <p>مؤسس ومطوّر منصة كوداوي</p>
-        <p style="margin-top:.2rem"><a href="tel:+201093370905" dir="ltr" style="color:var(--cyan);font-weight:700">+20 109 337 0905</a> &nbsp;·&nbsp; <a href="tel:+201288891323" dir="ltr" style="color:var(--cyan);font-weight:700">+20 128 889 1323</a></p>
+        <p style="margin-top:.2rem"><a href="tel:+201093370905" dir="ltr" style="color:var(--cyan);font-weight:700">+20 109 337 0905</a> <span class="tel-sep">·</span> <a href="tel:+201288891323" dir="ltr" style="color:var(--cyan);font-weight:700">+20 128 889 1323</a></p>
       </div>
       <a class="btn btn-primary" href="https://wa.me/201093370905" target="_blank" rel="noopener">تواصل واتساب 💬</a>
     </div>
