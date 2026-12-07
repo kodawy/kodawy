@@ -339,6 +339,7 @@ Object.assign(ARTICLES, {
 const SEED_COURSES_V2 = [
   { id:"fundamentals", title:"أساسيات البرمجة", desc:"الأساس اللي أي مبرمج محتاجه: يعني إيه برمجة، المتغيرات، الشروط، الحلقات، والدوال — بلغة بسيطة وأمثلة تجربها فورًا.", level:"مبتدئ", color:"#a78bfa", badge:"01",
     lessons:[
+      {id:"b1", title:"يعني إيه برمجة", type:"video", dur:"14:43", vid:"video/1-b1-master.mp4"},
       {id:"f1", title:"إيه هي البرمجة أصلاً؟", type:"article", dur:"٥ دقائق", body:"prog-what"},
       {id:"f2", title:"المتغيرات وأنواع البيانات", type:"article", dur:"٨ دقائق", body:"prog-vars"},
       {id:"f3", title:"الشروط: إزاي البرنامج بيقرر", type:"article", dur:"٧ دقائق", body:"prog-conds"},
@@ -794,6 +795,20 @@ function syncPyVideos(){
   if(changed) DB.set("courses", courses);
 }
 syncPyVideos();
+function syncBasicsVideo(){
+  const L = {id:"b1", title:"يعني إيه برمجة", type:"video", dur:"14:43", vid:"video/1-b1-master.mp4"};
+  let courses = DB.get("courses", []);
+  let changed = false;
+  courses.forEach(c=>{
+    if(c.id!=="fundamentals") return;
+    if(!c.lessons) c.lessons = [];
+    const l = c.lessons.find(x=>x.id==="b1");
+    if(!l){ c.lessons.unshift(L); changed = true; }
+    else if(l.vid!==L.vid || l.dur!==L.dur || l.type!=="video"){ l.vid=L.vid; l.dur=L.dur; l.type="video"; l.title=L.title; delete l.body; delete l.yt; changed = true; }
+  });
+  if(changed) DB.set("courses", courses);
+}
+syncBasicsVideo();
 </script>
 <script>
 "use strict";
