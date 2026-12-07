@@ -298,7 +298,7 @@ const SEED_COURSES = [
   { id:"python", title:"Python للمبتدئين", desc:"لغة سهلة وقوية: الأساسيات، القوائم، وبناء تطبيق مهام كامل.", level:"مبتدئ", color:"#22d3ee", badge:"Py",
     lessons:[
       {id:"py1", title:"مقدمة بايثون — الجزء الأول", type:"video", dur:"٥ دقائق", vid:"video/1-kodawy-full-python01-intro.mp4"},
-      {id:"p1", title:"مشروع: تطبيق المهام ببايثون", type:"video", dur:"٢٥ دقيقة", yt:"xNm6y8SYcs4", desc:"بناء تطبيق المهام بلغة بايثون — Codezilla"},
+      {id:"p1", title:"مشروع: تطبيق المهام ببايثون", type:"video", dur:"11:00", vid:"video/3-p1-master.mp4"},
       {id:"p2", title:"شرح مكتوب: أول برنامج بايثون", type:"article", dur:"٧ دقائق", body:"py-first"}
     ]}
 ];
@@ -406,9 +406,9 @@ const SEED_SQL_V3 = { id:"sql", title:"Database", desc:"داتا بيز من ا�
     {id:"db6", title:"تعديل وحذف البيانات — الجزء السادس", type:"video", dur:"٤ دقائق", vid:"6-12-kodawy-full-db06-update-delete.mp4"},
     {id:"s1", title:"افهم Database و SQL في ١٠ دقائق", type:"video", dur:"10:34", vid:"video/1-db-s1-master.mp4", desc:"افهمها ببساطة"},
     {id:"s2", title:"شرح مكتوب: إيه هي قاعدة البيانات؟", type:"article", dur:"٧ دقائق", body:"sql-intro"},
-    {id:"s3", title:"إنشاء وحذف قاعدة البيانات", type:"video", dur:"١٠ دقائق", yt:"6sg90Yl01qs", desc:"Learn MySQL In Arabic — Zetawi Tech"},
+    {id:"s3", title:"إنشاء وحذف قاعدة البيانات", type:"video", dur:"10:23", vid:"video/1-db-s3-master.mp4"},
     {id:"s4", title:"شرح مكتوب: أوامر SQL الأساسية", type:"article", dur:"١٠ دقائق", body:"sql-commands"},
-    {id:"s5", title:"استخراج البيانات بـ SELECT", type:"video", dur:"١٢ دقيقة", yt:"ydcV81DYboM", desc:"SQL SELECT — محمد فتحي"}
+    {id:"s5", title:"استخراج البيانات بـ SELECT", type:"video", dur:"10:38", vid:"video/2-db-s5-master.mp4"}
   ]};
 function migrate3(){
   if(!DB.get("seeded_v3")){
@@ -533,9 +533,9 @@ const YT_MAP = {
   "lKpGdp53jE8": {vid:"video/1-kodawy-full-v1-java-intro.mp4", dur:"١٢ دقيقة"},
   "ezCkDASvV3U": {vid:"video/2-kodawy-full-v3-java-oop.mp4", dur:"١٠ دقائق"},
   "lYLU4_L8ARg": {vid:"video/1-db-s1-master.mp4", dur:"10:34"},
-  "6sg90Yl01qs": {vid:"video/48-kodawy-full-s3-sql-database.mp4", dur:"٧ دقائق"},
-  "ydcV81DYboM": {vid:"video/52-kodawy-full-s5-sql-select.mp4", dur:"٩ دقائق"},
-  "xNm6y8SYcs4": {vid:"video/50-kodawy-full-p1-python-todo.mp4", dur:"١٠ دقائق"}
+  "6sg90Yl01qs": {vid:"video/1-db-s3-master.mp4", dur:"10:23"},
+  "ydcV81DYboM": {vid:"video/2-db-s5-master.mp4", dur:"10:38"},
+  "xNm6y8SYcs4": {vid:"video/3-p1-master.mp4", dur:"11:00"}
 };
 function applyVideos(){
   const courses = DB.get("courses", []);
@@ -762,7 +762,9 @@ syncPhpVideos();
 applyVideos();
 function syncDbVideos(){
   const MAP = {
-    "s1": {vid:"video/1-db-s1-master.mp4", dur:"10:34"}
+    "s1": {vid:"video/1-db-s1-master.mp4", dur:"10:34"},
+    "s3": {vid:"video/1-db-s3-master.mp4", dur:"10:23"},
+    "s5": {vid:"video/2-db-s5-master.mp4", dur:"10:38"}
   };
   let courses = DB.get("courses", []);
   let changed = false;
@@ -776,6 +778,22 @@ function syncDbVideos(){
   if(changed) DB.set("courses", courses);
 }
 syncDbVideos();
+function syncPyVideos(){
+  const MAP = {
+    "p1": {vid:"video/3-p1-master.mp4", dur:"11:00"}
+  };
+  let courses = DB.get("courses", []);
+  let changed = false;
+  courses.forEach(c=>{
+    if(c.id!=="python" || !c.lessons) return;
+    c.lessons.forEach(l=>{
+      const m = MAP[l.id];
+      if(m && (l.vid!==m.vid || l.dur!==m.dur)){ l.vid=m.vid; l.dur=m.dur; delete l.yt; changed=true; }
+    });
+  });
+  if(changed) DB.set("courses", courses);
+}
+syncPyVideos();
 </script>
 <script>
 "use strict";
@@ -1886,4 +1904,4 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 كو�
 })();
 </script>
 </body>
-  </html>
+        </html>
