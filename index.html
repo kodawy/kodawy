@@ -812,6 +812,7 @@ function syncBasicsVideo(){
 }
 syncBasicsVideo();
 </script>
+<script src="quiz.js"></script>
 <script>
 "use strict";
 /* ================= Helpers & auth ================= */
@@ -920,6 +921,7 @@ function vLanding(){
       <a class="btn btn-primary" href="https://wa.me/201093370905" target="_blank" rel="noopener">تواصل واتساب 💬</a>
     </div>
   </div></section>
+  ${quizEntryCard()}
   <section class="section"><div class="container">
     <h2>الدورات المتاحة</h2><p class="sub">ابدأ بالدورة اللي تناسب مستواك.</p>
     <div class="grid grid-3">${courses.map(courseCard).join("")}</div>
@@ -1541,6 +1543,7 @@ function render(){
   else if(parts[0]==="course") html = vCourse(parts[1]);
   else if(parts[0]==="lesson") html = u ? vLesson(parts[1],parts[2]) : vLogin();
   else if(parts[0]==="editor"){ html = vEditor(parts[1]); after = afterEditor; }
+  else if(parts[0]==="quiz") html = vQuiz(parts[1], parts[2]);
   else if(parts[0]==="dashboard") html = u ? vDashboard() : vLogin();
   else if(parts[0]==="admin") html = u ? vAdmin() : vLogin();
   else if(parts[0]==="owner-setup") html = vOwnerSetup();
