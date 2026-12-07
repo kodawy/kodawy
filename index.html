@@ -614,7 +614,7 @@ const SEED_CPP_V1 = { id:"cpp", title:"لغة C++ من الصفر", desc:"١٢ �
   ]};
 
 // ---- v7: C++ becomes a normal course in the list + approved progressive order ----
-const ORDER_V7 = ["c", "cpp", "csharp", "fundamentals", "python", "java", "html-css", "js", "sql"];
+const ORDER_V7 = ["c", "cpp", "csharp", "fundamentals", "python", "java", "html-css", "js", "sql", "typescript"];
 function orderCoursesV7(courses){
   const rank = id => { const i = ORDER_V7.indexOf(id); return i < 0 ? 999 : i; };
   return courses.slice().sort((a,b)=> rank(a.id) - rank(b.id));
@@ -765,11 +765,33 @@ function migrate18(){
   }
   DB.set("seeded_v13", true);
 }
+const SEED_TS_V1 = { id:"typescript", title:"TypeScript من الصفر", desc:"ليه TypeScript أصلًا وإيه اللي بتضيفه على JavaScript — الأنواع، الأدوات، والمشاريع اللي بتطلبها.", level:"مبتدئ", color:"#3178c6", badge:"TS",
+  lessons:[
+    {id:"ts1", stage:"المرحلة ١: البداية", title:"الدرس 1: ليه TypeScript أصلًا؟", type:"video", dur:"15:54", vid:"video/1-kodawy-full-ts1-light.mp4"}
+  ]};
+function migrate19(){
+  if(DB.get("seeded_ts1")) return;
+  let courses = DB.get("courses", []);
+  const cur = courses.find(c=>c.id==="typescript");
+  if(!cur){
+    courses.push(JSON.parse(JSON.stringify(SEED_TS_V1)));
+  } else {
+    cur.title = SEED_TS_V1.title; cur.desc = SEED_TS_V1.desc;
+    cur.level = SEED_TS_V1.level; cur.color = SEED_TS_V1.color; cur.badge = SEED_TS_V1.badge;
+    cur.lessons = JSON.parse(JSON.stringify(SEED_TS_V1.lessons));
+  }
+  const di = courses.findIndex(c=>c.id==="sql");
+  const ti = courses.findIndex(c=>c.id==="typescript");
+  if(di > -1 && ti > -1 && ti !== di + 1){ const ts = courses.splice(ti,1)[0]; courses.splice(di+1,0,ts); }
+  DB.set("courses", courses);
+  DB.set("seeded_ts1", true);
+}
 migrate14();
 migrate15();
 migrate16();
 migrate17();
 migrate18();
+migrate19();
 function syncPhpVideos(){
   let courses = DB.get("courses", []);
   const c = courses.find(x=>x.id==="php");
