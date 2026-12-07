@@ -181,7 +181,7 @@ a[href^="tel:"]{white-space:nowrap;unicode-bidi:isolate}
 .st-btn{background:none;border:1px solid var(--line);color:var(--cyan);border-radius:999px;padding:4px 12px;font-family:inherit;font-size:.78rem;cursor:pointer;margin-inline-start:6px}
 .rate-box{margin:1.6rem auto 0;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem}.rate-stars{font-size:2rem;direction:ltr;cursor:pointer;color:var(--muted);letter-spacing:4px}.rate-stars span.on{color:var(--amber)}
 .priv{font-size:.78rem;color:var(--muted);margin-top:.9rem;text-align:center;line-height:1.7}
-.is-app .not-app,.is-app .foot-dl{display:none}
+.is-app .not-app,.is-app .foot-dl,.is-app #install-btn{display:none!important}
 .toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%);background:var(--card2);border:1px solid var(--violet);padding:.8rem 1.6rem;border-radius:14px;z-index:99;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:pop .2s}
 @keyframes pop{from{transform:translateX(50%) translateY(10px);opacity:0}}
 .empty{text-align:center;color:var(--muted);padding:3rem 1rem}
@@ -1215,11 +1215,30 @@ function track(t,extra){
     fetch(STATS_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:body}).catch(()=>{});
   }catch(e){}
 }
+const KODAWY_INSTALLED_KEY="kodawy_installed";
+function kodawyStandalone(){
+  try{
+    if(window.matchMedia){
+      if(matchMedia("(display-mode: standalone)").matches) return true;
+      if(matchMedia("(display-mode: fullscreen)").matches) return true;
+      if(matchMedia("(display-mode: minimal-ui)").matches) return true;
+    }
+    if(navigator.standalone===true) return true;
+    if((document.referrer||"").indexOf("android-app://")===0) return true;
+  }catch(e){}
+  return false;
+}
+function kodawyInstalled(){
+  try{ if(localStorage.getItem(KODAWY_INSTALLED_KEY)==="1") return true; }catch(e){}
+  if(kodawyStandalone()){ try{ localStorage.setItem(KODAWY_INSTALLED_KEY,"1"); }catch(e){} return true; }
+  return false;
+}
+window.addEventListener("appinstalled",function(){ try{ localStorage.setItem(KODAWY_INSTALLED_KEY,"1"); }catch(e){} document.documentElement.classList.add("is-app"); const b=document.getElementById("install-btn"); if(b) b.style.display="none"; });
 (function(){
   try{
     const day=new Date().toISOString().slice(0,10);
     if(location.hash.indexOf("#/stats")!==0 && localStorage.getItem("kodawy_vday")!==day){ localStorage.setItem("kodawy_vday",day); track("visit"); }
-    const app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||(document.referrer||"").indexOf("android-app://")===0;
+    const app=kodawyInstalled();
     if(app){ document.documentElement.classList.add("is-app"); if(!sessionStorage.getItem("kodawy_open")){ sessionStorage.setItem("kodawy_open","1"); track("app_open",{info:"app"}); } }
   }catch(e){}
 })();
@@ -1559,7 +1578,7 @@ function render(){
 }
 /* ================= PWA & offline ================= */
 let deferredInstall=null;
-window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; const b=document.getElementById("install-btn"); if(b) b.style.display="inline-block"; });
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); if(kodawyInstalled()) return; deferredInstall=e; const b=document.getElementById("install-btn"); if(b) b.style.display="inline-block"; });
 function installApp(){ if(!deferredInstall) return; deferredInstall.prompt(); deferredInstall.userChoice.finally(()=>{ deferredInstall=null; const b=document.getElementById("install-btn"); if(b) b.style.display="none"; }); }
 function syncOffline(){ document.body.classList.toggle("offline", !navigator.onLine); }
 window.addEventListener("online", ()=>{ syncOffline(); render(); });
