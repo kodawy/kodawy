@@ -760,6 +760,22 @@ function syncPhpVideos(){
 }
 syncPhpVideos();
 applyVideos();
+function syncDbVideos(){
+  const MAP = {
+    "s1": {vid:"video/1-db-s1-master.mp4", dur:"10:34"}
+  };
+  let courses = DB.get("courses", []);
+  let changed = false;
+  courses.forEach(c=>{
+    if(c.id!=="sql" || !c.lessons) return;
+    c.lessons.forEach(l=>{
+      const m = MAP[l.id];
+      if(m && (l.vid!==m.vid || l.dur!==m.dur)){ l.vid=m.vid; l.dur=m.dur; delete l.yt; changed=true; }
+    });
+  });
+  if(changed) DB.set("courses", courses);
+}
+syncDbVideos();
 </script>
 <script>
 "use strict";
@@ -1870,4 +1886,4 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 كو�
 })();
 </script>
 </body>
-    </html>
+  </html>
