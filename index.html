@@ -810,7 +810,8 @@ function migrate18(){
 const SEED_TS_V1 = { id:"typescript", title:"TypeScript من الصفر", desc:"ليه TypeScript أصلًا وإيه اللي بتضيفه على JavaScript — الأنواع، الأدوات، والمشاريع اللي بتطلبها.", level:"مبتدئ", color:"#3178c6", badge:"TS",
   lessons:[
     {id:"ts1", stage:"المرحلة ١: البداية", title:"الدرس 1: ليه TypeScript أصلًا؟", type:"video", dur:"15:54", vid:"video/1-kodawy-full-ts1-light.mp4"},
-    {id:"ts2", stage:"المرحلة ١: البداية", title:"الدرس 2: تجهيز بيئة العمل و tsconfig", type:"video", dur:"12:35", vid:"video/3-kodawy-full-ts2-light.mp4"}
+    {id:"ts2", stage:"المرحلة ١: البداية", title:"الدرس 2: تجهيز بيئة العمل و tsconfig", type:"video", dur:"12:35", vid:"video/3-kodawy-full-ts2-light.mp4"},
+    {id:"ts3", stage:"المرحلة ١: البداية", title:"الدرس 3: الأنواع، string و number و boolean و any", type:"video", dur:"12:00", vid:"video/1-kodawy-full-ts3-light.mp4"}
   ]};
 function migrate19(){
   if(DB.get("seeded_ts1")) return;
@@ -849,6 +850,20 @@ function migrate20(){
   DB.set("seeded_ts2", true);
 }
 migrate20();
+function migrate21(){
+  if(DB.get("seeded_ts3")) return;
+  let courses = DB.get("courses", []);
+  const c = courses.find(x=>x.id==="typescript");
+  if(c){
+    c.lessons = c.lessons || [];
+    const seed = SEED_TS_V1.lessons.find(l=>l.id==="ts3");
+    const has = c.lessons.some(l=>l.id==="ts3");
+    if(!has && seed) c.lessons.push(JSON.parse(JSON.stringify(seed)));
+    DB.set("courses", courses);
+  }
+  DB.set("seeded_ts3", true);
+}
+migrate21();
 function syncPhpVideos(){
   let courses = DB.get("courses", []);
   const c = courses.find(x=>x.id==="php");
