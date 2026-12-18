@@ -321,11 +321,19 @@ html.app-mode body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .kdv-a-wa{flex:1;min-width:150px;text-align:center;background:linear-gradient(145deg,#d6b26a,#b8912f);color:#08281e;font-weight:800;padding:.62rem .9rem;border-radius:10px;text-decoration:none;font-size:.9rem}
 .kdv-a-courses{text-align:center;padding:.62rem .9rem;border-radius:10px;border:1px solid rgba(214,178,106,.55);color:#e9d9a8;text-decoration:none;font-size:.88rem;font-weight:700}
 @media(max-width:380px){.kdv-a{padding:16px 14px}.kdv-a-qr img{width:84px;height:84px}.kdv-a-qr{padding:5px}.kdv-a-info{min-width:120px}.kdv-a-info h3{font-size:.95rem}.kdv-a-info h3 span{display:block;margin-inline-start:0}.kdv-a-info a{font-size:.84rem}.kdv-a-logo{width:38px;height:38px}}
+
+#ios-bar{display:none;background:linear-gradient(90deg,rgba(124,92,255,.16),rgba(34,211,238,.10));border-bottom:1px solid var(--line);color:#dbe4fb}
+#ios-bar .ios-in{display:flex;align-items:center;gap:.6rem;padding:.45rem 0}
+#ios-bar p{margin:0;flex:1;font-size:.8rem;line-height:1.5}
+#ios-bar b{color:#eaf1ff}
+#ios-bar a{color:var(--cyan);font-weight:700;text-decoration:none}
+#ios-x{flex:none;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#c7d2ea;font-size:1.1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
 <div id="app-splash" aria-hidden="true"><div class="as-logo">&lt;/&gt;</div><div class="as-name">كوداوي</div><div class="as-sub">اتعلم برمجة بالعربي</div></div>
 <nav class="nav"><div class="container nav-in" id="nav"></div></nav>
+<div id="ios-bar" role="note"><div class="container ios-in"><button id="ios-x" aria-label="قفل التنبيه">×</button><p><b>كوداوي على الآيفون — قريبًا</b> · التطبيق دلوقتي لأندرويد بس<br>كلّم <a href="https://wa.me/201093370905" target="_blank" rel="noopener">باشمهندس كريم على واتساب</a> وهنبلّغك أول ما النسخة تنزل.</p></div></div>
 <div id="offline-bar">📴 أنت offline دلوقتي — الدروس المكتوبة والتمارين شغالة عادي، الفيديوهات بس محتاجة نت.</div>
 <main id="app"></main>
 <footer class="footer"><div class="container">
@@ -811,7 +819,8 @@ const SEED_TS_V1 = { id:"typescript", title:"TypeScript من الصفر", desc:"
   lessons:[
     {id:"ts1", stage:"المرحلة ١: البداية", title:"الدرس 1: ليه TypeScript أصلًا؟", type:"video", dur:"15:54", vid:"video/1-kodawy-full-ts1-light.mp4"},
     {id:"ts2", stage:"المرحلة ١: البداية", title:"الدرس 2: تجهيز بيئة العمل و tsconfig", type:"video", dur:"12:35", vid:"video/3-kodawy-full-ts2-light.mp4"},
-    {id:"ts3", stage:"المرحلة ١: البداية", title:"الدرس 3: الأنواع، string و number و boolean و any", type:"video", dur:"12:00", vid:"video/1-kodawy-full-ts3-light.mp4"}
+    {id:"ts3", stage:"المرحلة ١: البداية", title:"الدرس 3: الأنواع، string و number و boolean و any", type:"video", dur:"12:00", vid:"video/1-kodawy-full-ts3-light.mp4"},
+    {id:"ts4", stage:"المرحلة ١: البداية", title:"الدرس 4: الدوال — parameters و return types", type:"video", dur:"13:22", vid:"video/4-kodawy-full-ts4-light.mp4"}
   ]};
 function migrate19(){
   if(DB.get("seeded_ts1")) return;
@@ -864,6 +873,20 @@ function migrate21(){
   DB.set("seeded_ts3", true);
 }
 migrate21();
+function migrate22(){
+  if(DB.get("seeded_ts4")) return;
+  let courses = DB.get("courses", []);
+  const c = courses.find(x=>x.id==="typescript");
+  if(c){
+    c.lessons = c.lessons || [];
+    const seed = SEED_TS_V1.lessons.find(l=>l.id==="ts4");
+    const has = c.lessons.some(l=>l.id==="ts4");
+    if(!has && seed) c.lessons.push(JSON.parse(JSON.stringify(seed)));
+    DB.set("courses", courses);
+  }
+  DB.set("seeded_ts4", true);
+}
+migrate22();
 function syncPhpVideos(){
   let courses = DB.get("courses", []);
   const c = courses.find(x=>x.id==="php");
@@ -1114,14 +1137,27 @@ function openLesson(cid,lid){
 </script>
 <script>
 "use strict";
+function warmVideo(src){
+  try{
+    if(!src || !navigator.onLine) return;
+    if(document.querySelector('link[data-vwarm]')) return;
+    const l1=document.createElement("link");
+    l1.rel="preload"; l1.as="video"; l1.href=src; l1.setAttribute("data-vwarm","1");
+    document.head.appendChild(l1);
+    const l2=document.createElement("link");
+    l2.rel="prefetch"; l2.href=src; l2.setAttribute("data-vwarm","1");
+    document.head.appendChild(l2);
+  }catch(e){}
+}
 function vLesson(cid,lid){
   const c = DB.get("courses",[]).find(x=>x.id===cid);
   const l = c && c.lessons.find(x=>x.id===lid);
   if(!l) return `<div class="empty">الدرس مش موجود.</div>`;
+  if(l.vid) warmVideo(l.vid);
   const u = currentUser();
   const done = u && (progressOf(u.email)[cid]||[]).includes(lid);
   let body = "";
-  const vidHtml = l.vid ? (navigator.onLine ? `<div class="video-wrap"><video src="${esc(l.vid)}" controls playsinline preload="none" title="${esc(l.title)}"></video></div>` : `<div class="offline-note">📴 <b>الفيديو ده محتاج إنترنت عشان يشتغل.</b><br>الدرس المكتوب والتمارين شغالين offline عادي — افتح الفيديو أول ما النت يرجع.</div>`) : "";
+  const vidHtml = l.vid ? (navigator.onLine ? `<div class="video-wrap"><video src="${esc(l.vid)}" controls playsinline preload="auto" fetchpriority="high" poster="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221280%22%20height%3D%22720%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b0f1a%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23141b2e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231b2340%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221280%22%20height%3D%22720%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22352%22%20r%3D%2266%22%20fill%3D%22%237c5cff%22%20opacity%3D%22.95%22%2F%3E%3Cpath%20d%3D%22M620%20318%20L620%20386%20L678%20352%20Z%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22640%22%20y%3D%22470%22%20font-family%3D%22sans-serif%22%20font-size%3D%2230%22%20fill%3D%22%239fb0d0%22%20text-anchor%3D%22middle%22%3E%D9%83%D9%88%D8%AF%D8%A7%D9%88%D9%8A%3C%2Ftext%3E%3C%2Fsvg%3E" title="${esc(l.title)}"></video></div>` : `<div class="offline-note">📴 <b>الفيديو ده محتاج إنترنت عشان يشتغل.</b><br>الدرس المكتوب والتمارين شغالين offline عادي — افتح الفيديو أول ما النت يرجع.</div>`) : "";
   if(l.type==="video"){
     body = l.vid
       ? vidHtml
@@ -2096,30 +2132,14 @@ async function kodiSend(kickoff){if(!navigator.onLine){ kodiPush("a","📴 كو�
 (function(){
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if(!isIOS) return;
-  if(localStorage.getItem("kodawy_ios_skip") === "1") return;
-  var d = document.createElement("div");
-  d.id = "ios-note";
-  d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0b0f1a;color:#e9eefc;overflow:auto;padding:1.4rem 1rem 2rem;direction:rtl;font-family:inherit;display:flex;align-items:center;justify-content:center";
-  d.innerHTML = '<div style="width:100%;max-width:430px">'
-    + '<div style="text-align:center;margin-bottom:1.3rem">'
-    +   '<div style="font-size:2.2rem;margin-bottom:.5rem">📱</div>'
-    +   '<h2 style="font-size:1.3rem;margin-bottom:.7rem">كوداوي على الآيفون — قريبًا</h2>'
-    +   '<p style="color:#9fb0d0;line-height:1.95;font-size:.95rem">التطبيق حاليًا لأجهزة أندرويد بس. كلّم باشمهندس كريم أحمد على واتساب وهيعرفك أول ما النسخة تشتغل على الآيفون.</p>'
-    + '</div>'
-    + '<div class="card" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.1rem">'
-    +   '<div class="avatar">ك</div>'
-    +   '<div style="flex:1;min-width:150px">'
-    +     '<h3 style="margin:0;font-size:1.02rem;text-align:right" dir="ltr">Eng. Kareem Ahmed</h3>'
-    +     '<p style="margin:.2rem 0 0;color:#c7d2ea;font-size:.88rem">باشمهندس كريم أحمد · مؤسس ومطوّر منصة كوداوي</p>'
-    +     '<p style="margin:.4rem 0 0"><a href="tel:+201093370905" dir="ltr" style="color:var(--cyan);font-weight:700;font-size:.95rem">+20 109 337 0905</a></p>'
-    +   '</div>'
-    +   '<a class="btn btn-primary" href="https://wa.me/201093370905" target="_blank" rel="noopener" style="width:100%;text-align:center">تواصل واتساب 💬</a>'
-    + '</div>'
-    + '<div style="text-align:center;margin-top:1.3rem"><a href="#" id="ios-continue" style="color:#22d3ee;font-size:.9rem">أكمل في المتصفح</a></div>'
-    + '</div>';
-  document.body.appendChild(d);
-  document.getElementById("ios-continue").addEventListener("click", function(ev){
-    ev.preventDefault(); localStorage.setItem("kodawy_ios_skip","1"); d.remove();
+  try{ if(localStorage.getItem("kodawy_ios_skip") === "1") return; }catch(e){}
+  var bar = document.getElementById("ios-bar");
+  if(!bar) return;
+  bar.style.display = "block";
+  document.getElementById("ios-x").addEventListener("click", function(ev){
+    ev.preventDefault();
+    try{ localStorage.setItem("kodawy_ios_skip","1"); }catch(e){}
+    bar.remove();
   });
 })();
 </script>
