@@ -1,4 +1,4 @@
-const CACHE = "kodawy-v27";
+const CACHE = "kodawy-v28";
 const SHELL = [
   "./",
   "index.html",
