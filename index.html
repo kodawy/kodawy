@@ -1049,6 +1049,11 @@ function vLanding(){
       </div>
     </div>
   </div></section>
+  ${quizEntryCard()}
+  <section class="section"><div class="container">
+    <h2>الدورات المتاحة</h2><p class="sub">ابدأ بالدورة اللي تناسب مستواك.</p>
+    <div class="grid grid-3">${courses.map(courseCard).join("")}</div>
+  </div></section>
   <section class="section" id="contact-sec"><div class="container">
     <h2>تواصل معانا</h2><p class="sub">عندك سؤال أو اقتراح لدرس جديد؟ كلمنا على طول.</p>
     <div class="kdv-a">
@@ -1071,11 +1076,6 @@ function vLanding(){
         <a class="kdv-a-courses" href="#/courses">الدورات</a>
       </div>
     </div>
-  </div></section>
-  ${quizEntryCard()}
-  <section class="section"><div class="container">
-    <h2>الدورات المتاحة</h2><p class="sub">ابدأ بالدورة اللي تناسب مستواك.</p>
-    <div class="grid grid-3">${courses.map(courseCard).join("")}</div>
   </div></section>`;
 }
 function courseCard(c){
